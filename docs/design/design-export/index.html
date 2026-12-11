@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Design export · BeeSample — SLT</title>
+  <link rel="stylesheet" href="css/theme.css">
+</head>
+<body>
+  <main class="app-main" style="max-width:56rem;margin:0 auto">
+    <div class="page">
+      <div class="row-3">
+        <img src="img/logo-mark.jpg" alt="" width="40" height="40" style="border-radius:var(--radius-md)">
+        <div>
+          <h1 class="text-page-title">SLT design export</h1>
+          <p class="page-subtitle">A static, clickable copy of the app's screens, for the ASP.NET Core MVC rebuild. Every name, code and number is made up. Read DESIGN_NOTES.md alongside it.</p>
+        </div>
+      </div>
+
+      <section class="stack-3">
+        <h2 class="text-section-header">App shell</h2>
+        <nav class="index-list">
+          <a href="screens/dashboard.html"><span class="strong">Dashboard</span><span class="meta-50">Sidebar, top bar, notification bell, KPI cards</span></a>
+        </nav>
+      </section>
+
+      <section class="stack-3">
+        <h2 class="text-section-header">Ingredient Library</h2>
+        <nav class="index-list">
+          <a href="screens/ingredients.html"><span class="strong">Ingredient list</span><span class="meta-50">Column picker, sorting, search, amber incomplete rows, delete dialog</span></a>
+          <a href="screens/ingredient-detail.html"><span class="strong">Ingredient detail</span><span class="meta-50">Rating pips, Yes/No badges, used-in samples</span></a>
+          <a href="screens/ingredient-form.html"><span class="strong">Ingredient form (new / edit)</span><span class="meta-50">CAS chips</span></a>
+        </nav>
+      </section>
+
+      <section class="stack-3">
+        <h2 class="text-section-header">Sample Library</h2>
+        <nav class="index-list">
+          <a href="screens/library.html"><span class="strong">Sample list</span><span class="meta-50">24 columns, 8 shown by default</span></a>
+          <a href="screens/sample-detail.html"><span class="strong">Sample detail, Admin</span><span class="meta-50">Pieces, check out, log usage, discard, restock, history</span></a>
+          <a href="screens/sample-detail-formulator.html"><span class="strong">Sample detail, Formulator</span><span class="meta-50">Request a piece, cancel a request</span></a>
+          <a href="screens/sample-form.html"><span class="strong">Add / edit sample</span><span class="meta-50">Piece weights, shelf location, INCI checklist, error state</span></a>
+        </nav>
+      </section>
+
+      <section class="stack-3">
+        <h2 class="text-section-header">Inventory</h2>
+        <nav class="index-list">
+          <a href="screens/requests.html"><span class="strong">Requests &amp; checkouts, Admin</span><span class="meta-50">Give or reject, log return, overdue rows</span></a>
+          <a href="screens/requests-formulator.html"><span class="strong">Requests &amp; checkouts, Formulator</span><span class="meta-50">Waiting on an Admin, currently with you</span></a>
+          <a href="screens/locations.html"><span class="strong">Locations &amp; stock</span><span class="meta-50">10 × 5 rack, shelf-plan colours, click a drawer to drill down</span></a>
+        </nav>
+      </section>
+
+      <section class="stack-3">
+        <h2 class="text-section-header">Reports</h2>
+        <nav class="index-list">
+          <a href="screens/report-library.html"><span class="strong">Library status</span><span class="meta-50">KPIs and bar charts</span></a>
+          <a href="screens/report-expiry.html"><span class="strong">Expiry</span><span class="meta-50">Stacked cohort chart, key findings</span></a>
+          <a href="screens/report-category.html"><span class="strong">Category deep-dive</span><span class="meta-50">Paired bar chart</span></a>
+        </nav>
+      </section>
+
+      <section class="stack-3">
+        <h2 class="text-section-header">System Settings</h2>
+        <nav class="index-list">
+          <a href="screens/settings-lists.html"><span class="strong">Reference lists</span><span class="meta-50">Add, inline rename, delete blocked when in use</span></a>
+        </nav>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

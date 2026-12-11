@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Internal project of the Ingredients module: Domain/, Application/, Infrastructure/ (FEATURE_STANDARD §2). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Beesline.BeeSample.SharedKernel\Beesline.BeeSample.SharedKernel.csproj" />
+    <ProjectReference Include="..\Beesline.BeeSample.Ingredients.Contracts\Beesline.BeeSample.Ingredients.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Beesline.BeeSample.Ingredients.Tests" />
+  </ItemGroup>
+
+</Project>

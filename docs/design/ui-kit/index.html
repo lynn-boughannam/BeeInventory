@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>UI Kit · BeeSample</title>
+  <link rel="stylesheet" href="vendor/bootstrap.min.css">
+  <link rel="stylesheet" href="css/beesample-theme.css">
+</head>
+<body class="bee-env-dev">
+<div class="bee-app">
+
+  <!-- Mobile header (< 768px) -->
+  <header class="bee-mobile-header">
+    <img class="logo-full" src="img/logo-dark.jpg" alt="BeeSample">
+    <span class="bee-env bee-env-badge-dev">DEV</span>
+  </header>
+
+  <!-- Sidebar -->
+  <aside class="bee-sidebar" id="sidebar" aria-label="Main navigation">
+    <div class="bee-brand">
+      <img class="logo-full" src="img/logo-dark.jpg" alt="BeeSample">
+      <img class="logo-mark" src="img/logo-mark.jpg" alt="">
+      <button type="button" class="bee-sidebar-toggle" data-sidebar-toggle aria-label="Collapse sidebar">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
+      </button>
+    </div>
+    <div class="bee-user">
+      <span class="bee-avatar" aria-hidden="true">N</span>
+      <span class="bee-user-name">Nadia Ferro</span>
+      <span class="bee-role bee-role-admin">Admin</span>
+    </div>
+    <nav class="bee-nav">
+      <a class="bee-navlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="label">Dashboard</span></a>
+      <a class="bee-navlink active" href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3v5.2L4.9 16.3A2.4 2.4 0 0 0 7 20h10a2.4 2.4 0 0 0 2.1-3.7L14.5 8.2V3"/><path d="M8 3h8"/><path d="M7.3 14.6h9.4"/></svg><span class="label">Sample Library</span></a>
+      <a class="bee-navlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.4v7.2M8.4 12h7.2"/></svg><span class="label">Add Sample</span></a>
+      <a class="bee-navlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4c0 0 6 5.9 6 9.6a6 6 0 0 1-12 0c0-3.7 6-9.6 6-9.6Z"/></svg><span class="label">Ingredient List</span></a>
+      <div>
+        <button type="button" class="bee-navlink" data-bs-toggle="collapse" data-bs-target="#nav-inventory" aria-expanded="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5V5.5M20.5 20.5V5.5M3.5 12.5h17M3.5 20.5h17"/><rect x="6.5" y="7.5" width="4" height="5" rx=".8"/><rect x="12" y="15" width="5" height="5.5" rx=".8"/></svg>
+          <span class="label">Inventory</span><span class="dot" aria-label="Needs attention"></span>
+          <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="collapse show" id="nav-inventory">
+          <div class="bee-navsub">
+            <a class="bee-navlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/></svg><span class="label">Requests &amp; Checkouts</span><span class="dot"></span></a>
+            <a class="bee-navlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17"/></svg><span class="label">Locations &amp; Stock</span></a>
+          </div>
+        </div>
+      </div>
+      <a class="bee-navlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 3.5v17h17"/><path d="M8 16v-4M12 16V8M16 16v-6"/></svg><span class="label">Reports</span></a>
+      <div class="bee-navrule">
+        <a class="bee-navlink" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg><span class="label">System Settings</span></a>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="bee-main-col">
+    <!-- Top bar: environment, global search, bell, sign out -->
+    <header class="bee-topbar">
+      <span class="bee-env bee-env-badge-dev" title="Development environment">DEV</span>
+      <form class="bee-search" role="search" action="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="form-control" type="search" placeholder="Search samples, ingredients, codes, CAS…" aria-label="Search BeeSample">
+        <kbd>/</kbd>
+      </form>
+      <div class="bee-topbar-right">
+        <button type="button" class="bee-iconbtn" aria-label="Notifications, 8 waiting">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2H4.5Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span class="bell-dot"></span>
+        </button>
+        <span class="bee-topbar-divider"></span>
+        <a class="bee-signout" href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10.5 8.2 6.7 12l3.8 3.8"/><path d="M6.7 12H16"/></svg>Sign out</a>
+      </div>
+    </header>
+
+    <main class="bee-main">
+      <div class="bee-page">
+
+        <!-- Page header with breadcrumb -->
+        <div>
+          <nav aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="#">Dev</a></li><li class="breadcrumb-item active" aria-current="page">UI Kit</li></ol></nav>
+          <div class="bee-page-head">
+            <div><h1>UI Kit</h1><p class="bee-page-sub mb-0">Every shared component, as BeeSample screens use them. Approve this page before building feature screens.</p></div>
+            <div class="bee-page-actions"><button class="btn btn-outline-secondary">Secondary</button><button class="btn btn-primary">Primary action</button></div>
+          </div>
+        </div>
+
+        <!-- Buttons -->
+        <section class="card"><div class="card-body">
+          <h2 class="card-title">Buttons</h2>
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            <button class="btn btn-primary">Add sample</button>
+            <button class="btn btn-outline-secondary">Check out</button>
+            <button class="btn btn-danger">Discard selected</button>
+            <button class="btn btn-outline-danger">Delete permanently</button>
+            <button class="btn btn-outline-secondary btn-sm">Columns <span class="bee-count">8/24</span></button>
+            <button class="btn btn-link">Edit</button>
+            <button class="btn btn-primary" disabled>Saving…</button>
+          </div>
+        </div></section>
+
+        <!-- Badges and chips -->
+        <section class="card"><div class="card-body">
+          <h2 class="card-title">Badges, chips and dots</h2>
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <span class="badge text-bg-success">In stock</span>
+            <span class="badge text-bg-info">Given</span>
+            <span class="badge text-bg-warning">Pending</span>
+            <span class="badge text-bg-danger">Zero stock</span>
+            <span class="badge text-bg-light">Used up</span>
+            <span class="badge text-bg-lilac">CAS 56-81-5</span>
+          </div>
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <span class="bee-role bee-role-admin">Admin</span>
+            <span class="bee-role bee-role-formulator">Formulator</span>
+            <span class="bee-role bee-role-director">Director</span>
+            <span class="bee-role bee-role-supply">Supply chain</span>
+            <span class="bee-role bee-role-css">CSS</span>
+          </div>
+          <div class="d-flex flex-wrap gap-3 align-items-center">
+            <span class="bee-swatch"><span class="dot" style="background:#00b0f0"></span>I1</span>
+            <span class="bee-swatch"><span class="dot" style="background:#ffe699"></span>A2-1</span>
+            <span class="bee-chip">7732-18-5 <button type="button" aria-label="Remove">×</button></span>
+            <span class="d-inline-flex align-items-center gap-1 bee-caption"><span class="bee-dot bee-dot-healthy"></span>Has stock</span>
+            <span class="d-inline-flex align-items-center gap-1 bee-caption"><span class="bee-dot bee-dot-zero"></span>Zero stock</span>
+            <span class="d-inline-flex align-items-center gap-1 bee-caption"><span class="bee-dot bee-dot-discarded"></span>Discarded</span>
+            <span class="bee-pips" tabindex="0" title="4/5 — Good"><span class="pips"><span class="pip r4"></span><span class="pip r4"></span><span class="pip r4"></span><span class="pip r4"></span><span class="pip"></span></span><span class="value">4/5</span></span>
+          </div>
+        </div></section>
+
+        <!-- Grid -->
+        <section>
+          <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+            <input class="form-control" style="max-width:32rem" type="search" placeholder="Search by code, RM name, supplier, project, batch or INCI ingredient">
+            <button class="btn btn-outline-secondary btn-sm">Search</button>
+            <div class="dropdown ms-auto">
+              <button class="btn btn-outline-secondary btn-sm dropdown-toggle" data-bs-toggle="dropdown" data-bs-auto-close="outside">Columns <span class="bee-count">5/24</span></button>
+              <div class="dropdown-menu dropdown-menu-end p-3" style="min-width:16rem">
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c1" checked><label class="form-check-label" for="c1">Code</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c2" checked><label class="form-check-label" for="c2">RM Name</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c3" checked><label class="form-check-label" for="c3">Shelf</label></div>
+                <div class="form-check"><input class="form-check-input" type="checkbox" id="c4"><label class="form-check-label" for="c4">Serial number</label></div>
+                <hr class="my-2"><div class="d-flex justify-content-between"><button class="btn btn-link bee-caption">Reset to default</button><button class="btn btn-primary btn-sm">Save as my default</button></div>
+              </div>
+            </div>
+          </div>
+          <div class="bee-table">
+            <table class="table">
+              <thead><tr>
+                <th><a class="bee-sort is-active" href="#">Code <span class="arrow">▼</span></a></th>
+                <th><a class="bee-sort" href="#">RM Name <span class="arrow">▲</span></a></th>
+                <th>Shelf</th>
+                <th class="bee-num"><a class="bee-sort" href="#">Remaining (g) <span class="arrow">▲</span></a></th>
+                <th>Flags</th>
+                <th><a class="bee-sort" href="#">Expires <span class="arrow">▲</span></a></th>
+              </tr></thead>
+              <tbody>
+                <tr data-href="#"><td><strong>SL-0116</strong></td><td>Orchid Veil Accord<span class="bee-sub">Halcyon Aromatics</span></td><td><span class="bee-swatch"><span class="dot" style="background:#1caa52"></span>H5-2</span></td><td class="bee-num">75.00</td><td class="text-secondary">—</td><td>30-Sep-2027</td></tr>
+                <tr data-href="#"><td><strong>SL-0115</strong></td><td>Basalt Mineral Blend<span class="bee-sub">Bluefen Chemicals</span></td><td><span class="bee-swatch"><span class="dot" style="background:#ffe699"></span>A2-1</span></td><td class="bee-num">180.00</td><td class="text-secondary">—</td><td>31-Mar-2028</td></tr>
+                <tr data-href="#"><td><strong>SL-0114</strong></td><td>Saffron Ember Accord<span class="bee-sub">Halcyon Aromatics</span></td><td><span class="bee-swatch"><span class="dot" style="background:#fee2d6"></span>H4-1</span></td><td class="bee-num">0.00</td><td><span class="badge text-bg-danger">Zero stock</span></td><td>31-May-2027</td></tr>
+                <tr class="bee-row-incomplete" title="Safety and regulatory data has not been filled in yet."><td><strong>INCI0042</strong></td><td>Glyceryl Caprylate<span class="bee-sub">Incomplete ingredient row</span></td><td>—</td><td class="bee-num">—</td><td><span class="badge text-bg-warning">Incomplete</span></td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="bee-grid-footer">
+            <span class="bee-caption">Showing 1–25 of 128 samples</span>
+            <nav aria-label="Pages"><ul class="pagination pagination-sm">
+              <li class="page-item disabled"><a class="page-link">Previous</a></li>
+              <li class="page-item active" aria-current="page"><a class="page-link" href="#">1</a></li>
+              <li class="page-item"><a class="page-link" href="#">2</a></li>
+              <li class="page-item"><a class="page-link" href="#">3</a></li>
+              <li class="page-item"><a class="page-link" href="#">Next</a></li>
+            </ul></nav>
+          </div>
+        </section>
+
+        <!-- Form -->
+        <section class="card bee-page-narrow"><div class="card-body">
+          <h2 class="card-title">Form fields</h2>
+          <div class="alert alert-danger py-2 bee-caption">Fix the 1 field marked below, then save again.</div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label bee-required" for="f1">Sample code</label><input class="form-control is-invalid" id="f1" value="SL-0116"><div class="invalid-feedback">SL-0116 is already used by Orchid Veil Accord. Enter another code.</div></div>
+            <div class="col-md-6"><label class="form-label bee-required" for="f2">Category</label><select class="form-select" id="f2"><option>Fragrance</option><option>Chemicals</option></select></div>
+            <div class="col-md-6"><label class="form-label" for="f3">Serial number</label><input class="form-control" id="f3" placeholder="Delivery serial number"><div class="form-text">Tracks the batch of this delivery.</div></div>
+            <div class="col-md-6"><label class="form-label bee-required" for="f4">Expiry date</label><input class="form-control" id="f4" type="date" value="2027-09-30"></div>
+            <div class="col-12"><span class="form-label d-block">Piece weights</span>
+              <div class="btn-group bee-segmented" role="group" aria-label="Piece weights">
+                <input type="radio" class="btn-check" name="pw" id="pw1" checked><label class="btn btn-outline-secondary" for="pw1">Auto</label>
+                <input type="radio" class="btn-check" name="pw" id="pw2"><label class="btn btn-outline-secondary" for="pw2">Manual</label>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 mt-4"><button class="btn btn-primary">Save</button><button class="btn btn-outline-secondary">Cancel</button></div>
+        </div></section>
+
+        <!-- Detail: tabs, definition list, audit -->
+        <section class="card"><div class="card-body">
+          <ul class="nav nav-underline mb-3">
+            <li class="nav-item"><a class="nav-link active" aria-current="page" href="#">General</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">INCI</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Stock</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Transactions</a></li>
+            <li class="nav-item"><a class="nav-link" href="#">Location history</a></li>
+          </ul>
+          <dl class="bee-dl cols-3">
+            <div><dt>Supplier</dt><dd>Halcyon Aromatics</dd></div>
+            <div><dt>Shelf</dt><dd><span class="bee-swatch"><span class="dot" style="background:#1caa52"></span>H5-2</span></dd></div>
+            <div><dt>Received</dt><dd>12-Mar-2026</dd></div>
+            <div><dt>Batch / lot</dt><dd class="bee-not-recorded">Not recorded</dd></div>
+            <div><dt>Hazard class</dt><dd>Non-hazardous</dd></div>
+            <div><dt>Remaining</dt><dd class="tabular">75.00 g · 2 pieces</dd></div>
+          </dl>
+          <p class="bee-audit mt-4 mb-0">Created by Nadia Ferro on 12-Mar-2026 · Last modified by Omar Selim on 02-Dec-2026</p>
+        </div></section>
+
+        <!-- Checkouts -->
+        <section class="card"><div class="card-body">
+          <h2 class="card-title">Checkout age</h2>
+          <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+            <li class="d-flex justify-content-between px-3 py-2"><span>SL-0110 #1 · Citrine Peel Oil</span><span class="bee-since">since 05-Dec-2026</span></li>
+            <li class="d-flex justify-content-between px-3 py-2 bee-row-warning"><span>SL-0103 #2 · Glacier Mint Oil</span><span class="bee-since is-warning">11 days out</span></li>
+            <li class="d-flex justify-content-between px-3 py-2 bee-row-overdue"><span>SL-0104 #2 · Sunbleached Cotton Wax</span><span class="bee-since is-overdue">17 days out — overdue</span></li>
+          </ul>
+        </div></section>
+
+        <!-- KPI + bars -->
+        <div class="bee-kpis">
+          <a class="bee-kpi" href="#"><div class="label">Total samples</div><div class="value">128</div></a>
+          <a class="bee-kpi" href="#"><div class="label">Zero stock</div><div class="value is-danger">4</div></a>
+          <a class="bee-kpi" href="#"><div class="label">Sample requests</div><div class="value">3</div></a>
+          <a class="bee-kpi" href="#"><div class="label">Incomplete ingredients</div><div class="value is-warning">12</div></a>
+        </div>
+        <section class="card"><div class="card-body">
+          <h2 class="card-title">Samples by category</h2>
+          <ul class="bee-bars">
+            <li><span class="lbl">Fragrance</span><span class="track"><span class="fill" style="width:100%;background:#1caa52"></span></span><span class="val">38</span></li>
+            <li><span class="lbl">Chemicals</span><span class="track"><span class="fill" style="width:63%;background:#ffe699"></span></span><span class="val">24</span></li>
+            <li><span class="lbl">Natural</span><span class="track"><span class="fill" style="width:50%;background:#bdd7ee"></span></span><span class="val">19</span></li>
+          </ul>
+        </div></section>
+
+        <!-- Rack (one level shown) -->
+        <section class="bee-rack" aria-label="Rack">
+          <div class="bee-rack-grid">
+            <span></span><span class="bee-rack-head">A</span><span class="bee-rack-head">B</span><span class="bee-rack-head">C</span><span class="bee-rack-head">D</span><span class="bee-rack-head">E</span><span class="bee-rack-head">F</span><span class="bee-rack-head">G</span><span class="bee-rack-head">H</span><span class="bee-rack-head">I</span><span class="bee-rack-head">J</span>
+            <span class="bee-rack-level">1</span>
+            <a class="bee-drawer has-zero" href="#"><span class="tag"></span><span class="body"><span class="cell">A1</span><span class="dots"><span class="bee-dot bee-dot-discarded"></span><span class="bee-dot bee-dot-zero"></span><span class="bee-dot bee-dot-healthy"></span></span><span class="count">3 samples</span></span></a>
+            <a class="bee-drawer" href="#"><span class="tag" style="background:#ffe699"></span><span class="body"><span class="cell">B1</span><span class="dots"><span class="bee-dot bee-dot-healthy"></span><span class="bee-dot bee-dot-healthy"></span></span><span class="count">2 samples</span></span></a>
+            <a class="bee-drawer" href="#"><span class="tag" style="background:#bdd7ee"></span><span class="body"><span class="cell">C1</span><span class="dots"><span class="bee-dot bee-dot-healthy"></span></span><span class="count">1 sample</span></span></a>
+            <a class="bee-drawer" href="#"><span class="tag" style="background:#bdd7ee"></span><span class="body"><span class="cell">D1</span><span class="dots"><span class="bee-dot bee-dot-healthy"></span><span class="bee-dot bee-dot-healthy"></span><span class="bee-dot bee-dot-healthy"></span></span><span class="count">3 samples</span></span></a>
+            <a class="bee-drawer" href="#"><span class="tag" style="background:#bdd7ee"></span><span class="body"><span class="cell">E1</span><span class="dots"><span class="bee-dot bee-dot-healthy"></span></span><span class="count">1 sample</span></span></a>
+            <div class="bee-drawer is-empty"><span class="tag" style="background:#375623"></span><span class="body"><span class="cell">F1</span><span class="count">Empty</span></span></div>
+            <a class="bee-drawer" href="#"><span class="tag" style="background:#66ccff"></span><span class="body"><span class="cell">G1</span><span class="dots"><span class="bee-dot bee-dot-healthy"></span><span class="bee-dot bee-dot-healthy"></span></span><span class="count">2 samples</span></span></a>
+            <div class="bee-drawer is-empty"><span class="tag" style="background:#c6e0b4"></span><span class="body"><span class="cell">H1</span><span class="count">Empty</span></span></div>
+            <a class="bee-drawer" href="#"><span class="tag" style="background:#00b0f0"></span><span class="body"><span class="cell">I1</span><span class="dots"><span class="bee-dot bee-dot-healthy"></span><span class="bee-dot bee-dot-healthy"></span><span class="bee-dot bee-dot-healthy"></span></span><span class="count">3 samples</span></span></a>
+            <div class="bee-drawer is-empty"><span class="tag" style="background:#a96bed"></span><span class="body"><span class="cell">J1</span><span class="count">Empty</span></span></div>
+          </div>
+        </section>
+
+        <!-- Feedback: alerts, toast, confirm -->
+        <section class="card"><div class="card-body">
+          <h2 class="card-title">Messages and confirmation</h2>
+          <div class="alert alert-warning">Safety and regulatory data has not been filled in yet. Edit the ingredient to complete it.</div>
+          <div class="alert alert-success py-2 bee-caption">Sample SL-0117 created.</div>
+          <div class="d-flex gap-2 align-items-center">
+            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#confirm">Reject request</button>
+            <button class="btn btn-outline-secondary" id="toastBtn">Show toast</button>
+          </div>
+        </div></section>
+
+      </div>
+    </main>
+
+    <footer class="bee-footer"><span>BeeSample v0.1.0 · Development</span><span>UI Kit</span></footer>
+  </div>
+</div>
+
+<div class="modal fade" id="confirm" tabindex="-1" aria-labelledby="confirmTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h2 class="modal-title" id="confirmTitle">Reject this request?</h2></div>
+    <div class="modal-body"><label class="form-label bee-required" for="reason">Reason</label><textarea class="form-control" id="reason" rows="3"></textarea><div class="form-text">The formulator sees this reason.</div></div>
+    <div class="modal-footer"><button class="btn btn-outline-secondary" data-bs-dismiss="modal">Go back</button><button class="btn btn-danger">Reject request</button></div>
+  </div></div>
+</div>
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  <div id="toast" class="toast bee-toast-success" role="status" aria-live="polite"><div class="toast-body d-flex justify-content-between">Ingredient INCI0042 saved.<button type="button" class="btn-close btn-sm" data-bs-dismiss="toast" aria-label="Close"></button></div></div>
+</div>
+
+<script src="vendor/bootstrap.bundle.min.js"></script>
+<script>
+  // Sidebar collapse (in the app: stored in a cookie so the server renders the right width)
+  document.querySelector('[data-sidebar-toggle]').addEventListener('click', () =>
+    document.getElementById('sidebar').classList.toggle('is-collapsed'));
+  document.getElementById('toastBtn').addEventListener('click', () =>
+    bootstrap.Toast.getOrCreateInstance(document.getElementById('toast')).show());
+  // Global search shortcut
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+      e.preventDefault(); document.querySelector('.bee-search input').focus();
+    }
+  });
+</script>
+</body>
+</html>

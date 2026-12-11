@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Public contract of the MasterData module: interfaces + DTOs only. References SharedKernel only. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Beesline.BeeSample.SharedKernel\Beesline.BeeSample.SharedKernel.csproj" />
+  </ItemGroup>
+
+</Project>

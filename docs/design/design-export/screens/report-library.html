@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Reports · BeeSample — SLT</title>
+  <link rel="preload" href="../fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../fonts/space-grotesk-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../css/theme.css">
+</head>
+<body>
+<div class="app">
+  <!-- Mobile header (below 768px) -->
+  <header class="mobile-header">
+    <img class="logo-full" src="../img/logo-dark.jpg" alt="BeeSample">
+    <div class="mobile-header-actions on-dark">
+      <div class="bell">
+        <button type="button" class="icon-btn on-dark" data-bell-toggle aria-expanded="false" aria-label="Notifications"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2H4.5Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span class="bell-dot" aria-hidden="true"></span></button>
+        <div class="bell-panel" role="dialog" aria-label="Notifications"><div class="bell-head"><span class="bell-title">Notifications</span><span class="text-caption" style="color:var(--ink-55)">8 waiting</span></div>
+          <div class="bell-body">
+            <section class="bell-group">
+              <h3 class="bell-group-title">Waiting on you · 3</h3>
+              <ul><li><a class="bell-row tone-action" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Rina Takeda asked for SL-0107 #1</span><span class="d">Velvet Fig Accord · 25.00 g left</span></span><span class="bell-meta">Give</span></a></li><li><a class="bell-row tone-action" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Omar Selim asked for SL-0112 #2</span><span class="d">Rainleaf Hydrosol · 40.00 g left</span></span><span class="bell-meta">Give</span></a></li><li><a class="bell-row tone-action" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Lea Brandt asked for SL-0103 #3</span><span class="d">Glacier Mint Oil · 12.50 g left</span></span><span class="bell-meta">Give</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">Checkouts · 2</h3>
+              <ul><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">SL-0104 #2 with Joel Marsh</span><span class="d">Sunbleached Cotton Wax</span></span><span class="bell-meta">17 days</span></a></li><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">SL-0109 #1 with Omar Selim</span><span class="d">Pearl Silk Emulsifier</span></span><span class="bell-meta">15 days</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">Supplier documents · 1</h3>
+              <ul><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Order #41 · Halcyon Aromatics</span><span class="d">Safety data sheet not received</span></span><span class="bell-meta">9 days</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">CSS reviews · 1</h3>
+              <ul><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Order #38 · Copper Clay Colorant</span><span class="d">Waiting for document review</span></span><span class="bell-meta">6 days</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">Cancelled requests · 1</h3>
+              <ul><li><a class="bell-row tone-info" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Lea Brandt withdrew a request</span><span class="d">SL-0110 #1 · Citrine Peel Oil</span></span><span class="bell-meta">Today</span></a></li></ul>
+            </section>
+          </div></div>
+      </div>
+      <a class="icon-btn on-dark" href="../index.html" aria-label="Sign out"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10.5 8.2 6.7 12l3.8 3.8"/><path d="M6.7 12H16"/></svg></a>
+      <button type="button" class="icon-btn on-dark" data-drawer-open aria-label="Open menu"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </div>
+  </header>
+  <div class="mobile-drawer" id="mobile-drawer">
+    <div class="mobile-drawer-panel">
+      <div class="sidebar-brand"><img class="logo-full" style="width:140px" src="../img/logo-dark.jpg" alt="BeeSample"><button type="button" class="sidebar-toggle" data-drawer-close aria-label="Close menu"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="sidebar-user">
+      <span class="avatar" aria-hidden="true">N</span>
+      <span class="user-name">Nadia Ferro</span>
+      <span class="role-badge role-admin">Admin</span>
+    </div>
+      <nav class="nav" aria-label="Main"><a class="nav-link" href="dashboard.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+      <a class="nav-link" href="library.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3v5.2L4.9 16.3A2.4 2.4 0 0 0 7 20h10a2.4 2.4 0 0 0 2.1-3.7L14.5 8.2V3"/><path d="M8 3h8"/><path d="M7.3 14.6h9.4"/></svg></span>
+          <span class="nav-label">Sample Library</span>
+        </a>
+      <a class="nav-link" href="sample-form.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.4v7.2M8.4 12h7.2"/></svg></span>
+          <span class="nav-label">Add Sample</span>
+        </a>
+      <a class="nav-link" href="ingredients.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4c0 0 6 5.9 6 9.6a6 6 0 0 1-12 0c0-3.7 6-9.6 6-9.6Z"/></svg></span>
+          <span class="nav-label">Ingredient List</span>
+        </a>
+      <div class="nav-group">
+        <button type="button" class="nav-group-btn has-dot" data-nav-group aria-expanded="false">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5V5.5M20.5 20.5V5.5M3.5 12.5h17M3.5 20.5h17"/><rect x="6.5" y="7.5" width="4" height="5" rx=".8"/><rect x="12" y="15" width="5" height="5.5" rx=".8"/></svg><span class="nav-icon-dot"></span></span>
+          <span class="nav-label">Inventory</span><span class="nav-dot"></span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><a class="nav-link has-dot" href="requests.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><path d="M9 12.5h6M9 16h4"/></svg><span class="nav-icon-dot"></span></span>
+          <span class="nav-label">Requests &amp; Checkouts</span><span class="nav-dot" aria-label="Needs attention"></span>
+        </a><a class="nav-link" href="locations.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17"/></svg></span>
+          <span class="nav-label">Locations &amp; Stock</span>
+        </a></div>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="nav-group-btn" data-nav-group aria-expanded="false">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v10h-11Z"/><path d="M13.5 9.5h4l3 3.5v3.5h-7"/><circle cx="6.5" cy="17.5" r="1.7"/><circle cx="16.5" cy="17.5" r="1.7"/></svg></span>
+          <span class="nav-label">Orders</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h2.2l2.3 10.2a1.8 1.8 0 0 0 1.8 1.4h7.4a1.8 1.8 0 0 0 1.7-1.3L20.5 8H6"/><circle cx="9.6" cy="19.4" r="1.3"/><circle cx="17" cy="19.4" r="1.3"/></svg></span>
+          <span class="nav-label">New Sample Orders</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="6.5" r="2.5"/><circle cx="12" cy="17.5" r="2.5"/><path d="M8.5 6.5h7M7.3 8.7l3.4 6.6M16.7 8.7l-3.4 6.6"/></svg></span>
+          <span class="nav-label">Supply Chain</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8Z"/><path d="M14 3.5V8h4.5"/><path d="m9 14 2 2 4-4.5"/></svg></span>
+          <span class="nav-label">Document Review</span>
+        </a></div>
+      </div>
+      <a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 1.9"/></svg></span>
+          <span class="nav-label">Pending Feedback</span>
+        </a>
+      <a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2a2.3 2.3 0 0 1-2.3 2.3H9.2L4.5 21v-3.5a2.3 2.3 0 0 1-.5-1.4V6.3A2.3 2.3 0 0 1 6.3 4h11.4A2.3 2.3 0 0 1 20 6.3Z"/></svg></span>
+          <span class="nav-label">Sample Feedback</span>
+        </a>
+      <a class="nav-link is-active" href="report-library.html" aria-current="page">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M8 16.5v-4M12 16.5v-8M16 16.5v-6"/></svg></span>
+          <span class="nav-label">Reports</span>
+        </a>
+      <div class="nav-group nav-rule">
+        <button type="button" class="nav-group-btn" data-nav-group aria-expanded="false">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="nav-label">System Settings</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><a class="nav-link" href="settings-lists.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M5 6.5h.01M5 12h.01M5 17.5h.01"/></svg></span>
+          <span class="nav-label">Reference Lists</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.4" cy="8.5" r="3.2"/><path d="M3.8 19.5a5.6 5.6 0 0 1 11.2 0"/><path d="M16.3 6.3a3.2 3.2 0 0 1 0 6.1"/><path d="M17.5 14.5a5.6 5.6 0 0 1 2.9 5"/></svg></span>
+          <span class="nav-label">User Settings</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5v13M12 5.5v13M19 5.5v13"/><circle cx="5" cy="9.6" r="1.7"/><circle cx="12" cy="14.6" r="1.7"/><circle cx="19" cy="8.6" r="1.7"/></svg></span>
+          <span class="nav-label">Menu Settings</span>
+        </a></div>
+      </div></nav>
+    </div>
+    <div class="mobile-drawer-scrim" data-drawer-close></div>
+  </div>
+
+  <!-- Desktop sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <img class="logo-full" src="../img/logo-dark.jpg" width="160" height="101" alt="BeeSample">
+      <img class="logo-mark" src="../img/logo-mark.jpg" alt="BeeSample">
+      <button type="button" class="sidebar-toggle" data-sidebar-toggle aria-label="Collapse sidebar"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 6l-6 6 6 6"/><path d="M19 6l-6 6 6 6"/></svg></button>
+    </div>
+    <div class="sidebar-user">
+      <span class="avatar" aria-hidden="true">N</span>
+      <span class="user-name">Nadia Ferro</span>
+      <span class="role-badge role-admin">Admin</span>
+    </div>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link" href="dashboard.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg></span>
+          <span class="nav-label">Dashboard</span>
+        </a>
+      <a class="nav-link" href="library.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 3v5.2L4.9 16.3A2.4 2.4 0 0 0 7 20h10a2.4 2.4 0 0 0 2.1-3.7L14.5 8.2V3"/><path d="M8 3h8"/><path d="M7.3 14.6h9.4"/></svg></span>
+          <span class="nav-label">Sample Library</span>
+        </a>
+      <a class="nav-link" href="sample-form.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 8.4v7.2M8.4 12h7.2"/></svg></span>
+          <span class="nav-label">Add Sample</span>
+        </a>
+      <a class="nav-link" href="ingredients.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.4c0 0 6 5.9 6 9.6a6 6 0 0 1-12 0c0-3.7 6-9.6 6-9.6Z"/></svg></span>
+          <span class="nav-label">Ingredient List</span>
+        </a>
+      <div class="nav-group">
+        <button type="button" class="nav-group-btn has-dot" data-nav-group aria-expanded="false">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5V5.5M20.5 20.5V5.5M3.5 12.5h17M3.5 20.5h17"/><rect x="6.5" y="7.5" width="4" height="5" rx=".8"/><rect x="12" y="15" width="5" height="5.5" rx=".8"/></svg><span class="nav-icon-dot"></span></span>
+          <span class="nav-label">Inventory</span><span class="nav-dot"></span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><a class="nav-link has-dot" href="requests.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4.5H7A1.5 1.5 0 0 0 5.5 6v13.5A1.5 1.5 0 0 0 7 21h10a1.5 1.5 0 0 0 1.5-1.5V6A1.5 1.5 0 0 0 17 4.5h-2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><path d="M9 12.5h6M9 16h4"/></svg><span class="nav-icon-dot"></span></span>
+          <span class="nav-label">Requests &amp; Checkouts</span><span class="nav-dot" aria-label="Needs attention"></span>
+        </a><a class="nav-link" href="locations.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="1.5"/><path d="M3.5 9.5h17M3.5 14.5h17"/></svg></span>
+          <span class="nav-label">Locations &amp; Stock</span>
+        </a></div>
+      </div>
+      <div class="nav-group">
+        <button type="button" class="nav-group-btn" data-nav-group aria-expanded="false">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 6.5h11v10h-11Z"/><path d="M13.5 9.5h4l3 3.5v3.5h-7"/><circle cx="6.5" cy="17.5" r="1.7"/><circle cx="16.5" cy="17.5" r="1.7"/></svg></span>
+          <span class="nav-label">Orders</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4.5h2.2l2.3 10.2a1.8 1.8 0 0 0 1.8 1.4h7.4a1.8 1.8 0 0 0 1.7-1.3L20.5 8H6"/><circle cx="9.6" cy="19.4" r="1.3"/><circle cx="17" cy="19.4" r="1.3"/></svg></span>
+          <span class="nav-label">New Sample Orders</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6.5" r="2.5"/><circle cx="18" cy="6.5" r="2.5"/><circle cx="12" cy="17.5" r="2.5"/><path d="M8.5 6.5h7M7.3 8.7l3.4 6.6M16.7 8.7l-3.4 6.6"/></svg></span>
+          <span class="nav-label">Supply Chain</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3.5H7A1.5 1.5 0 0 0 5.5 5v14A1.5 1.5 0 0 0 7 20.5h10a1.5 1.5 0 0 0 1.5-1.5V8Z"/><path d="M14 3.5V8h4.5"/><path d="m9 14 2 2 4-4.5"/></svg></span>
+          <span class="nav-label">Document Review</span>
+        </a></div>
+      </div>
+      <a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.2V12l3.2 1.9"/></svg></span>
+          <span class="nav-label">Pending Feedback</span>
+        </a>
+      <a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.2a2.3 2.3 0 0 1-2.3 2.3H9.2L4.5 21v-3.5a2.3 2.3 0 0 1-.5-1.4V6.3A2.3 2.3 0 0 1 6.3 4h11.4A2.3 2.3 0 0 1 20 6.3Z"/></svg></span>
+          <span class="nav-label">Sample Feedback</span>
+        </a>
+      <a class="nav-link is-active" href="report-library.html" aria-current="page">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="1.5"/><path d="M8 16.5v-4M12 16.5v-8M16 16.5v-6"/></svg></span>
+          <span class="nav-label">Reports</span>
+        </a>
+      <div class="nav-group nav-rule">
+        <button type="button" class="nav-group-btn" data-nav-group aria-expanded="false">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <span class="nav-label">System Settings</span>
+          <svg class="nav-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="nav-sub"><a class="nav-link" href="settings-lists.html">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.5 6.5h10M9.5 12h10M9.5 17.5h10"/><path d="M5 6.5h.01M5 12h.01M5 17.5h.01"/></svg></span>
+          <span class="nav-label">Reference Lists</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9.4" cy="8.5" r="3.2"/><path d="M3.8 19.5a5.6 5.6 0 0 1 11.2 0"/><path d="M16.3 6.3a3.2 3.2 0 0 1 0 6.1"/><path d="M17.5 14.5a5.6 5.6 0 0 1 2.9 5"/></svg></span>
+          <span class="nav-label">User Settings</span>
+        </a><a class="nav-link" href="#not-in-export" title="Not part of this export">
+          <span class="nav-icon-wrap"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5.5v13M12 5.5v13M19 5.5v13"/><circle cx="5" cy="9.6" r="1.7"/><circle cx="12" cy="14.6" r="1.7"/><circle cx="19" cy="8.6" r="1.7"/></svg></span>
+          <span class="nav-label">Menu Settings</span>
+        </a></div>
+      </div>
+    </nav>
+  </aside>
+
+  <div class="app-main-col">
+    <header class="topbar">
+      <div class="bell">
+        <button type="button" class="icon-btn" data-bell-toggle aria-expanded="false" aria-label="Notifications"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16.5V11a6 6 0 1 1 12 0v5.5l1.5 2H4.5Z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg><span class="bell-dot" aria-hidden="true"></span></button>
+        <div class="bell-panel" role="dialog" aria-label="Notifications"><div class="bell-head"><span class="bell-title">Notifications</span><span class="text-caption" style="color:var(--ink-55)">8 waiting</span></div>
+          <div class="bell-body">
+            <section class="bell-group">
+              <h3 class="bell-group-title">Waiting on you · 3</h3>
+              <ul><li><a class="bell-row tone-action" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Rina Takeda asked for SL-0107 #1</span><span class="d">Velvet Fig Accord · 25.00 g left</span></span><span class="bell-meta">Give</span></a></li><li><a class="bell-row tone-action" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Omar Selim asked for SL-0112 #2</span><span class="d">Rainleaf Hydrosol · 40.00 g left</span></span><span class="bell-meta">Give</span></a></li><li><a class="bell-row tone-action" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Lea Brandt asked for SL-0103 #3</span><span class="d">Glacier Mint Oil · 12.50 g left</span></span><span class="bell-meta">Give</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">Checkouts · 2</h3>
+              <ul><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">SL-0104 #2 with Joel Marsh</span><span class="d">Sunbleached Cotton Wax</span></span><span class="bell-meta">17 days</span></a></li><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">SL-0109 #1 with Omar Selim</span><span class="d">Pearl Silk Emulsifier</span></span><span class="bell-meta">15 days</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">Supplier documents · 1</h3>
+              <ul><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Order #41 · Halcyon Aromatics</span><span class="d">Safety data sheet not received</span></span><span class="bell-meta">9 days</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">CSS reviews · 1</h3>
+              <ul><li><a class="bell-row tone-late" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Order #38 · Copper Clay Colorant</span><span class="d">Waiting for document review</span></span><span class="bell-meta">6 days</span></a></li></ul>
+            </section><section class="bell-group">
+              <h3 class="bell-group-title">Cancelled requests · 1</h3>
+              <ul><li><a class="bell-row tone-info" href="requests.html"><span class="bell-rule"></span><span class="bell-text"><span class="t">Lea Brandt withdrew a request</span><span class="d">SL-0110 #1 · Citrine Peel Oil</span></span><span class="bell-meta">Today</span></a></li></ul>
+            </section>
+          </div></div>
+      </div>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <a class="signout-btn" href="../index.html"><svg class="" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10.5 8.2 6.7 12l3.8 3.8"/><path d="M6.7 12H16"/></svg><span>Sign out</span></a>
+    </header>
+    <main class="app-main">
+
+      <div class="page">
+        <div><h1 class="text-page-title">RM Sample Library — current status</h1><p class="page-subtitle">Total inventory, availability, and where samples concentrate across category, supplier, and location.</p><p class="report-generated">Generated 2026-12-11 09:30</p></div>
+        <nav class="report-tabs" aria-label="Reports"><a class="report-tab" href="report-library.html" aria-current="page">Library status</a><a class="report-tab" href="report-expiry.html">Expiry</a><a class="report-tab" href="report-category.html">Category deep-dive</a></nav>
+        <form class="card card-tight">
+          <div class="filters">
+            <label class="form-field"><span class="form-label-sm">Reception date — from</span><input type="date" class="form-control"></label>
+            <label class="form-field"><span class="form-label-sm">to</span><input type="date" class="form-control"></label>
+            
+            <div class="btns"><button type="submit" class="btn btn-primary">Apply</button><button type="reset" class="btn btn-secondary">Clear dates</button></div>
+          </div>
+          <p class="meta-50 mt-3">Leave the dates empty to report on the whole library.</p>
+        </form>
+        
+        <div class="kpi-grid"><div class="kpi"><p class="text-page-title" style="margin:0">128</p><p class="kpi-r-label">Total samples in library</p><p class="kpi-r-detail">Not counting 9 discarded</p></div><div class="kpi"><p class="text-page-title" style="margin:0">115</p><p class="kpi-r-label">Available</p><p class="kpi-r-detail">At least one piece in stock</p></div><div class="kpi"><p class="text-page-title kpi-value is-danger" style="margin:0">4</p><p class="kpi-r-label">Empty</p><p class="kpi-r-detail">No stock left</p></div><div class="kpi"><p class="text-page-title" style="margin:0">31</p><p class="kpi-r-label">Used by formulators</p><p class="kpi-r-detail">Checked out at least once</p></div></div>
+        <div class="grid-2">
+          <section class="card"><h2 class="text-section-header">Samples by category</h2><div class="mb-4" style="margin-bottom:var(--space-3)"></div><ul class="bar-chart"><li><span class="lbl">Fragrance</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">38 <span class="pct">(29.7%)</span></span></li><li><span class="lbl">Chemicals</span><span class="bar-track"><span class="bar-fill" style="width:63.1578947368421%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">24 <span class="pct">(18.8%)</span></span></li><li><span class="lbl">Natural</span><span class="bar-track"><span class="bar-fill" style="width:50%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">19 <span class="pct">(14.8%)</span></span></li><li><span class="lbl">Extract</span><span class="bar-track"><span class="bar-fill" style="width:31.57894736842105%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">12 <span class="pct">(9.4%)</span></span></li><li><span class="lbl">Oils</span><span class="bar-track"><span class="bar-fill" style="width:26.31578947368421%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">10 <span class="pct">(7.8%)</span></span></li><li><span class="lbl">Herbs</span><span class="bar-track"><span class="bar-fill" style="width:21.052631578947366%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">8 <span class="pct">(6.3%)</span></span></li><li><span class="lbl">Wax</span><span class="bar-track"><span class="bar-fill" style="width:18.421052631578945%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">7 <span class="pct">(5.5%)</span></span></li><li><span class="lbl">Colorant</span><span class="bar-track"><span class="bar-fill" style="width:15.789473684210526%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">6 <span class="pct">(4.7%)</span></span></li><li><span class="lbl">Essential Oils</span><span class="bar-track"><span class="bar-fill" style="width:10.526315789473683%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">4 <span class="pct">(3.1%)</span></span></li></ul></section>
+          <section class="card"><h2 class="text-section-header">Top suppliers</h2><div class="mb-4" style="margin-bottom:var(--space-3)"></div><ul class="bar-chart"><li><span class="lbl">Halcyon Aromatics</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--color-warning)"></span></span><span class="bar-val">34 <span class="pct">(26.6%)</span></span></li><li><span class="lbl">Bluefen Chemicals</span><span class="bar-track"><span class="bar-fill" style="width:79.41176470588235%;background:var(--color-warning)"></span></span><span class="bar-val">27 <span class="pct">(21.1%)</span></span></li><li><span class="lbl">Meridian Extracts</span><span class="bar-track"><span class="bar-fill" style="width:61.76470588235294%;background:var(--color-warning)"></span></span><span class="bar-val">21 <span class="pct">(16.4%)</span></span></li><li><span class="lbl">Northwind Botanicals</span><span class="bar-track"><span class="bar-fill" style="width:52.94117647058824%;background:var(--color-warning)"></span></span><span class="bar-val">18 <span class="pct">(14.1%)</span></span></li><li><span class="lbl">Saltmarsh Labs</span><span class="bar-track"><span class="bar-fill" style="width:44.11764705882353%;background:var(--color-warning)"></span></span><span class="bar-val">15 <span class="pct">(11.7%)</span></span></li><li><span class="lbl">Orchard &amp; Pine</span><span class="bar-track"><span class="bar-fill" style="width:38.23529411764706%;background:var(--color-warning)"></span></span><span class="bar-val">13 <span class="pct">(10.2%)</span></span></li></ul></section>
+          <section class="card"><h2 class="text-section-header">Top location categories</h2><p class="card-hint">The shelf zone a sample sits in — Source for Natural and Organic, orientation for a fragrance, category otherwise.</p><ul class="bar-chart"><li><span class="lbl">Chemicals</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">24 <span class="pct">(18.8%)</span></span></li><li><span class="lbl">Natural</span><span class="bar-track"><span class="bar-fill" style="width:79.16666666666666%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">19 <span class="pct">(14.8%)</span></span></li><li><span class="lbl">Extract</span><span class="bar-track"><span class="bar-fill" style="width:50%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">12 <span class="pct">(9.4%)</span></span></li><li><span class="lbl">Oils</span><span class="bar-track"><span class="bar-fill" style="width:41.66666666666667%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">10 <span class="pct">(7.8%)</span></span></li><li><span class="lbl">Fragrance · Floral</span><span class="bar-track"><span class="bar-fill" style="width:33.33333333333333%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">8 <span class="pct">(6.3%)</span></span></li><li><span class="lbl">Fragrance · Woody</span><span class="bar-track"><span class="bar-fill" style="width:29.166666666666668%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">7 <span class="pct">(5.5%)</span></span></li><li><span class="lbl">Fragrance · Citrus</span><span class="bar-track"><span class="bar-fill" style="width:25%;background:var(--color-brand-secondary)"></span></span><span class="bar-val">6 <span class="pct">(4.7%)</span></span></li></ul></section>
+          <section class="card"><h2 class="text-section-header">Availability</h2><div class="mb-4" style="margin-bottom:var(--space-3)"></div><ul class="bar-chart"><li><span class="lbl">Available</span><span class="bar-track"><span class="bar-fill" style="width:100%;background:var(--color-info)"></span></span><span class="bar-val">115 <span class="pct">(89.8%)</span></span></li><li><span class="lbl">Checked out</span><span class="bar-track"><span class="bar-fill" style="width:5.217391304347826%;background:var(--color-info)"></span></span><span class="bar-val">6 <span class="pct">(4.7%)</span></span></li><li><span class="lbl">Empty</span><span class="bar-track"><span class="bar-fill" style="width:3.4782608695652173%;background:var(--color-info)"></span></span><span class="bar-val">4 <span class="pct">(3.1%)</span></span></li><li><span class="lbl">Expired, still shelved</span><span class="bar-track"><span class="bar-fill" style="width:2.608695652173913%;background:var(--color-info)"></span></span><span class="bar-val">3 <span class="pct">(2.3%)</span></span></li></ul></section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="../js/app.js"></script>
+</body>
+</html>

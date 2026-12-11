@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+    <!-- Local secrets (connection string) live in %APPDATA%\Microsoft\UserSecrets\<this id>, never in the repo. -->
+    <UserSecretsId>7c3f9b2e-4d1a-4e8b-9f60-2a5d8c1e7b43</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
+    <PackageReference Include="Microsoft.Identity.Web" />
+    <PackageReference Include="Microsoft.Identity.Web.UI" />
+    <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Beesline.BeeSample.SharedKernel\Beesline.BeeSample.SharedKernel.csproj" />
+    <ProjectReference Include="..\Modules\MasterData\Beesline.BeeSample.MasterData\Beesline.BeeSample.MasterData.csproj" />
+    <ProjectReference Include="..\Modules\MasterData\Beesline.BeeSample.MasterData.Contracts\Beesline.BeeSample.MasterData.Contracts.csproj" />
+    <ProjectReference Include="..\Modules\Ingredients\Beesline.BeeSample.Ingredients\Beesline.BeeSample.Ingredients.csproj" />
+    <ProjectReference Include="..\Modules\Ingredients\Beesline.BeeSample.Ingredients.Contracts\Beesline.BeeSample.Ingredients.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

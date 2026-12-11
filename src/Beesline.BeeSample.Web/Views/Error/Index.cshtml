@@ -1,0 +1,14 @@
+@model ErrorViewModel
+@{
+  ViewData["Title"] = Model.Title;
+}
+<div class="bee-page-head">
+  <div><h1>@Model.Title</h1></div>
+</div>
+<section class="card bee-page-narrow">
+  <div class="card-body">
+    <p>@Model.Message</p>
+    <p class="bee-caption mb-0">Reference: <code>@Model.CorrelationId</code></p>
+    <a class="btn btn-primary mt-3" asp-area="" asp-controller="Home" asp-action="Index">Back to the dashboard</a>
+  </div>
+</section>

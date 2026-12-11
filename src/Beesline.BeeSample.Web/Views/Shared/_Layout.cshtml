@@ -1,0 +1,80 @@
+@inject EnvironmentInfo Env
+@inject ICurrentUser CurrentUser
+@{
+  // Sidebar state is kept in a cookie so the server renders the right width with no flash (LOOK_AND_FEEL §1).
+  var sidebarCollapsed = Context.Request.Cookies["bee-sidebar"] == "collapsed";
+  var displayName = CurrentUser.DisplayName ?? string.Empty;
+  var initial = displayName.Length > 0 ? displayName[..1].ToUpperInvariant() : "?";
+  var pageTitle = ViewData["Title"] as string;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>@(pageTitle is null ? "BeeSample" : pageTitle + " · BeeSample")</title>
+  <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css">
+  <link rel="stylesheet" href="~/css/beesample-theme.css" asp-append-version="true">
+</head>
+<body class="@Env.BodyClass">
+<div class="bee-app">
+
+  <header class="bee-mobile-header">
+    <img class="logo-full" src="~/img/logo-dark.jpg" alt="BeeSample">
+    @if (Env.Badge is not null)
+    {
+      <span class="@Env.BadgeClass">@Env.Badge</span>
+    }
+  </header>
+
+  <aside class="bee-sidebar @(sidebarCollapsed ? "is-collapsed" : null)" id="sidebar" aria-label="Main navigation">
+    <div class="bee-brand">
+      <img class="logo-full" src="~/img/logo-dark.jpg" alt="BeeSample">
+      <img class="logo-mark" src="~/img/logo-mark.jpg" alt="">
+      <button type="button" class="bee-sidebar-toggle" data-sidebar-toggle aria-label="@(sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar")">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
+      </button>
+    </div>
+    @if (CurrentUser.IsAuthenticated)
+    {
+      <div class="bee-user">
+        <span class="bee-avatar" aria-hidden="true">@initial</span>
+        <span class="bee-user-name">@displayName</span>
+      </div>
+    }
+    <nav class="bee-nav">
+      @* Module entries come from each module's {Module}Menu.cs (FEATURE_STANDARD §6), added with the first feature. *@
+      <a class="bee-navlink" asp-area="" asp-controller="Home" asp-action="Index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="label">Dashboard</span></a>
+    </nav>
+  </aside>
+
+  <div class="bee-main-col">
+    <header class="bee-topbar">
+      @if (Env.Badge is not null)
+      {
+        <span class="@Env.BadgeClass" title="@Env.Name environment">@Env.Badge</span>
+      }
+      <div class="bee-topbar-right">
+        @if (CurrentUser.IsAuthenticated)
+        {
+          <a class="bee-signout" asp-area="MicrosoftIdentity" asp-controller="Account" asp-action="SignOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10.5 8.2 6.7 12l3.8 3.8"/><path d="M6.7 12H16"/></svg>Sign out</a>
+        }
+      </div>
+    </header>
+
+    <main class="bee-main">
+      <div class="bee-page">
+        @RenderBody()
+      </div>
+    </main>
+
+    <footer class="bee-footer"><span>BeeSample v@(Env.Version) · @Env.Name</span></footer>
+  </div>
+</div>
+
+<script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="~/lib/htmx/htmx.min.js"></script>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,49 @@
+<Project>
+  <!--
+    Central Package Management: every NuGet version lives here and only here.
+    This is the approved package list (AI_GUIDELINES.md §1.5). Adding a package needs tech-lead approval in the PR.
+    Stay on the .NET 10 LTS line (10.x); do not take .NET 11 (STS) packages.
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Lets a PackageVersion below override a vulnerable transitive dependency. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
+
+  <!--
+    Security pins for transitive dependencies (not used directly). Remove a pin once the
+    package that brings it in ships a fixed version.
+  -->
+  <ItemGroup>
+    <!-- CVE-2026-128145 / GHSA-jhxf-6qff-p2jg: 10.0.2 comes in via Microsoft.Data.SqlClient -> Microsoft.IdentityModel.Tokens. -->
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Data access -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Web host -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Identity.Web" Version="4.19.0" />
+    <PackageVersion Include="Microsoft.Identity.Web.UI" Version="4.19.0" />
+    <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- Module plumbing -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
+  </ItemGroup>
+
+  <!-- Tests -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageVersion Include="xunit.v3" Version="3.2.2" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.16" />
+  </ItemGroup>
+</Project>

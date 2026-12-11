@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Enforces the module and layering rules in docs/ARCHITECTURE.md. If these fail, the PR fails. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="NetArchTest.Rules" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shouldly" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Beesline.BeeSample.Web\Beesline.BeeSample.Web.csproj" />
+    <ProjectReference Include="..\..\src\Beesline.BeeSample.SharedKernel\Beesline.BeeSample.SharedKernel.csproj" />
+    <ProjectReference Include="..\..\src\Modules\MasterData\Beesline.BeeSample.MasterData\Beesline.BeeSample.MasterData.csproj" />
+    <ProjectReference Include="..\..\src\Modules\MasterData\Beesline.BeeSample.MasterData.Contracts\Beesline.BeeSample.MasterData.Contracts.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ingredients\Beesline.BeeSample.Ingredients\Beesline.BeeSample.Ingredients.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ingredients\Beesline.BeeSample.Ingredients.Contracts\Beesline.BeeSample.Ingredients.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>
