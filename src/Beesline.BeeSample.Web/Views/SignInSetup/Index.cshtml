@@ -1,0 +1,10 @@
+<page-header title="Sign-in isn't set up on this computer" />
+
+<section class="card bee-page-narrow"><div class="card-body">
+  <p>BeeSample signs people in with their Microsoft work account (Entra ID). This computer doesn't have the Dev app registration's IDs yet, so pages that need sign-in can't open.</p>
+  <p>When IT has created the Dev app registration, add its IDs to your User Secrets. In a terminal in <code>src/Beesline.BeeSample.Web</code>, run:</p>
+  <pre class="mb-3"><code>dotnet user-secrets set "AzureAd:TenantId" "&lt;tenant ID&gt;"
+dotnet user-secrets set "AzureAd:ClientId" "&lt;client ID&gt;"</code></pre>
+  <p>Then restart the app. The redirect URI to give IT is <code>https://localhost:7180/signin-oidc</code>.</p>
+  <p class="mb-0">Until then, the <a asp-controller="Dev" asp-action="UiKit">UI Kit</a> works without sign-in on this computer.</p>
+</div></section>

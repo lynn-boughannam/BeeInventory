@@ -15,6 +15,7 @@
   <title>@(pageTitle is null ? "BeeSample" : pageTitle + " · BeeSample")</title>
   <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css">
   <link rel="stylesheet" href="~/css/beesample-theme.css" asp-append-version="true">
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
 </head>
 <body class="@Env.BodyClass">
 <div class="bee-app">
@@ -31,9 +32,7 @@
     <div class="bee-brand">
       <img class="logo-full" src="~/img/logo-dark.jpg" alt="BeeSample">
       <img class="logo-mark" src="~/img/logo-mark.jpg" alt="">
-      <button type="button" class="bee-sidebar-toggle" data-sidebar-toggle aria-label="@(sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar")">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m11 17-5-5 5-5M18 17l-5-5 5-5"/></svg>
-      </button>
+      <button type="button" class="bee-sidebar-toggle" data-sidebar-toggle aria-label="@(sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar")">@Icons.Render("collapse")</button>
     </div>
     @if (CurrentUser.IsAuthenticated)
     {
@@ -42,10 +41,7 @@
         <span class="bee-user-name">@displayName</span>
       </div>
     }
-    <nav class="bee-nav">
-      @* Module entries come from each module's {Module}Menu.cs (FEATURE_STANDARD §6), added with the first feature. *@
-      <a class="bee-navlink" asp-area="" asp-controller="Home" asp-action="Index"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="label">Dashboard</span></a>
-    </nav>
+    @await Component.InvokeAsync("Sidebar")
   </aside>
 
   <div class="bee-main-col">
@@ -57,7 +53,7 @@
       <div class="bee-topbar-right">
         @if (CurrentUser.IsAuthenticated)
         {
-          <a class="bee-signout" asp-area="MicrosoftIdentity" asp-controller="Account" asp-action="SignOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4.5h3.5A1.5 1.5 0 0 1 20 6v12a1.5 1.5 0 0 1-1.5 1.5H15"/><path d="M10.5 8.2 6.7 12l3.8 3.8"/><path d="M6.7 12H16"/></svg>Sign out</a>
+          <a class="bee-signout" asp-area="MicrosoftIdentity" asp-controller="Account" asp-action="SignOut">@Icons.Render("signout")Sign out</a>
         }
       </div>
     </header>
@@ -71,6 +67,9 @@
     <footer class="bee-footer"><span>BeeSample v@(Env.Version) · @Env.Name</span></footer>
   </div>
 </div>
+
+<partial name="_ConfirmDialog" />
+<partial name="_Toasts" />
 
 <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
 <script src="~/lib/htmx/htmx.min.js"></script>

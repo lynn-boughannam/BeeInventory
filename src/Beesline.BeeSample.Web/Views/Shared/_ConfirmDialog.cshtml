@@ -1,0 +1,22 @@
+@* One shared dialog for every <confirm-button>. site.js fills it from the button's data-confirm-* attributes. *@
+<div class="modal fade" id="bee-confirm" tabindex="-1" aria-labelledby="bee-confirm-title" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" asp-antiforgery="true" data-confirm-form>
+        <div class="modal-header"><h2 class="modal-title" id="bee-confirm-title"></h2></div>
+        <div class="modal-body">
+          <p class="mb-0" data-confirm-message></p>
+          <div class="mt-3" data-confirm-reason hidden>
+            <label class="form-label bee-required" for="bee-confirm-reason"></label>
+            <textarea class="form-control" id="bee-confirm-reason" name="reason" rows="3"></textarea>
+            <div class="form-text" data-confirm-reason-help></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Go back</button>
+          <button type="submit" class="btn btn-danger" data-confirm-submit data-pending-label="Working…"></button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

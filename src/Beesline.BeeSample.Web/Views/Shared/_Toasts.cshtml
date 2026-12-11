@@ -1,0 +1,11 @@
+@{
+  var message = TempData[Toasts.Key] as string;
+}
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+  @if (message is not null)
+  {
+    <div class="toast bee-toast-success" role="status" aria-live="polite" data-autoshow>
+      <div class="toast-body d-flex justify-content-between gap-3">@message<button type="button" class="btn-close btn-sm" data-bs-dismiss="toast" aria-label="Close"></button></div>
+    </div>
+  }
+</div>

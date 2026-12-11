@@ -1,0 +1,25 @@
+@model DemoSample
+<section class="card" id="detail-section"><div class="card-body">
+  <detail-tabs anchor="detail-section">
+    <detail-tab title="General">
+      <dl class="bee-dl cols-3">
+        <div><dt>Supplier</dt><dd>@Model.Supplier</dd></div>
+        <div><dt>Shelf</dt><dd><span class="bee-swatch"><span class="dot" style="background:@Model.ShelfColour"></span>@Model.Shelf</span></dd></div>
+        <div><dt>Category</dt><dd>@Model.Category</dd></div>
+        <div><dt>Batch / lot</dt><dd class="bee-not-recorded">Not recorded</dd></div>
+        <div><dt>Status</dt><dd><status-badge status="@Model.StatusText" tone="@Model.StatusTone" /></dd></div>
+        <div><dt>Expires</dt><dd>@BeeFormat.Date(Model.ExpiresOn)</dd></div>
+      </dl>
+    </detail-tab>
+    <detail-tab title="Stock">
+      <dl class="bee-dl cols-3">
+        <div><dt>Remaining (g)</dt><dd class="tabular">@BeeFormat.Weight(Model.RemainingGrams)</dd></div>
+        <div><dt>Shelf</dt><dd>@Model.Shelf</dd></div>
+      </dl>
+    </detail-tab>
+    <detail-tab title="History">
+      <p class="bee-caption mb-0">No history yet. This is demo data.</p>
+    </detail-tab>
+  </detail-tabs>
+  <audit-footer model="Model.Audit" />
+</div></section>

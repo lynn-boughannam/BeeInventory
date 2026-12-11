@@ -1,0 +1,146 @@
+@model UiKitViewModel
+@{
+  var featured = Model.Featured;
+}
+<page-header title="UI Kit" subtitle="Every shared component, as BeeSample screens use them. Approve this page before building feature screens.">
+  <page-action href="#grid-section">Jump to the grid</page-action>
+  <page-action href="#form-section" primary="true">Try the form</page-action>
+</page-header>
+
+<section class="card"><div class="card-body">
+  <h2 class="card-title">Buttons</h2>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <button type="button" class="btn btn-primary">Add sample</button>
+    <button type="button" class="btn btn-outline-secondary">Check out</button>
+    <button type="button" class="btn btn-danger">Discard selected</button>
+    <button type="button" class="btn btn-outline-danger">Delete permanently</button>
+    <button type="button" class="btn btn-outline-secondary btn-sm">Columns <span class="bee-count">8/24</span></button>
+    <button type="button" class="btn btn-link">Edit</button>
+    <button type="button" class="btn btn-primary" disabled>Saving…</button>
+  </div>
+  <div class="mt-3">
+    <span class="form-label d-block">Segmented control</span>
+    <div class="btn-group bee-segmented" role="group" aria-label="Piece weights">
+      <input type="radio" class="btn-check" name="kit-pw" id="kit-pw1" checked><label class="btn btn-outline-secondary" for="kit-pw1">Auto</label>
+      <input type="radio" class="btn-check" name="kit-pw" id="kit-pw2"><label class="btn btn-outline-secondary" for="kit-pw2">Manual</label>
+    </div>
+  </div>
+</div></section>
+
+<section class="card"><div class="card-body">
+  <h2 class="card-title">Badges, chips and dots</h2>
+  <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <status-badge status="In stock" tone="Success" />
+    <status-badge status="Given" tone="Info" />
+    <status-badge status="Pending" tone="Warning" />
+    <status-badge status="Zero stock" tone="Danger" />
+    <status-badge status="Used up" tone="Neutral" />
+    <status-badge status="CAS 56-81-5" tone="Lilac" />
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
+    <span class="bee-role bee-role-admin">Admin</span>
+    <span class="bee-role bee-role-formulator">Formulator</span>
+    <span class="bee-role bee-role-director">Director</span>
+    <span class="bee-role bee-role-supply">Supply chain</span>
+    <span class="bee-role bee-role-css">CSS</span>
+  </div>
+  <div class="d-flex flex-wrap gap-3 align-items-center">
+    <span class="bee-swatch"><span class="dot" style="background:#00b0f0"></span>I1</span>
+    <span class="bee-swatch"><span class="dot" style="background:#ffe699"></span>A2-1</span>
+    <span class="bee-chip">7732-18-5 <button type="button" aria-label="Remove">×</button></span>
+    <span class="d-inline-flex align-items-center gap-1 bee-caption"><span class="bee-dot bee-dot-healthy"></span>Has stock</span>
+    <span class="d-inline-flex align-items-center gap-1 bee-caption"><span class="bee-dot bee-dot-zero"></span>Zero stock</span>
+    <span class="d-inline-flex align-items-center gap-1 bee-caption"><span class="bee-dot bee-dot-discarded"></span>Discarded</span>
+    <span class="bee-pips" tabindex="0" title="4/5 — Good"><span class="pips"><span class="pip r4"></span><span class="pip r4"></span><span class="pip r4"></span><span class="pip r4"></span><span class="pip"></span></span><span class="value">4/5</span></span>
+  </div>
+</div></section>
+
+<section id="grid-section" aria-labelledby="grid-title">
+  <h2 class="card-title" id="grid-title">Grid with search and filter</h2>
+  <p class="bee-caption">Sort by a column, change page, type in the search box or pick a category: only the table reloads, and the URL keeps the view so it can be shared. Click a code or a row to open its detail page.</p>
+  <filter-bar search-placeholder="Search by code, name or supplier">
+    <bee-field asp-for="Category" asp-items="Model.Categories" option-label="All categories" />
+  </filter-bar>
+  <bee-grid result="Model.Samples" query="Model.Query" default-sort="code" noun="samples">
+    <bee-column title="Code" sort="code" />
+    <bee-column title="Name" sort="name" />
+    <bee-column title="Shelf" />
+    <bee-column title="Remaining (g)" sort="remaining" numeric="true" />
+    <bee-column title="Status" />
+    <bee-column title="Expires" sort="expires" />
+    <bee-rows>
+      @foreach (var row in Model.Samples.Items)
+      {
+        <tr data-href="@Url.Action("Sample", new { id = row.Id })" class="@(row.IsIncomplete ? "bee-row-incomplete" : null)">
+          <td><record-link type="@DevNavigation.DemoSampleType" id="row.Id" text="@row.Code" /></td>
+          <td>@row.Name<span class="bee-sub">@row.Supplier</span></td>
+          <td><span class="bee-swatch"><span class="dot" style="background:@row.ShelfColour"></span>@row.Shelf</span></td>
+          <td class="bee-num">@BeeFormat.Weight(row.RemainingGrams)</td>
+          <td><status-badge status="@row.StatusText" tone="@row.StatusTone" /></td>
+          <td>@BeeFormat.Date(row.ExpiresOn)</td>
+        </tr>
+      }
+    </bee-rows>
+  </bee-grid>
+</section>
+
+<form method="post" asp-controller="Dev" asp-action="UiKit" id="form-section">
+  <form-section title="Form fields">
+    <p class="col-12 bee-caption mb-0">Save with empty fields to see client-side checks, or use SL-0116 as the code to see an error from the server.</p>
+    <bee-field asp-for="Form.Code" placeholder="SL-0117" />
+    <bee-field asp-for="Form.Category" asp-items="Model.Categories" option-label="Choose a category" />
+    <bee-field asp-for="Form.SerialNumber" placeholder="Delivery serial number" />
+    <bee-field asp-for="Form.ExpiresOn" />
+    <bee-field asp-for="Form.WeightGrams" />
+    <bee-field asp-for="Form.IsHazardous" />
+    <bee-field asp-for="Form.Notes" />
+  </form-section>
+  <form-actions cancel-url="@Url.Action("UiKit")" />
+</form>
+
+<partial name="_DemoDetail" model="featured" />
+
+<section class="card"><div class="card-body">
+  <h2 class="card-title">Checkout age</h2>
+  <ul class="list-unstyled mb-0 d-flex flex-column gap-1">
+    <li class="d-flex justify-content-between px-3 py-2"><span>SL-0110 #1 · Citrine Peel Oil</span><span class="bee-since">since 05-Dec-2026</span></li>
+    <li class="d-flex justify-content-between px-3 py-2 bee-row-warning"><span>SL-0103 #2 · Glacier Mint Oil</span><span class="bee-since is-warning">11 days out</span></li>
+    <li class="d-flex justify-content-between px-3 py-2 bee-row-overdue"><span>SL-0104 #2 · Sunbleached Cotton Wax</span><span class="bee-since is-overdue">17 days out — overdue</span></li>
+  </ul>
+</div></section>
+
+<div class="bee-kpis">
+  <a class="bee-kpi" href="#grid-section"><div class="label">Total samples</div><div class="value">128</div></a>
+  <a class="bee-kpi" href="#grid-section"><div class="label">Zero stock</div><div class="value is-danger">4</div></a>
+  <a class="bee-kpi" href="#grid-section"><div class="label">Sample requests</div><div class="value">3</div></a>
+  <a class="bee-kpi" href="#grid-section"><div class="label">Incomplete ingredients</div><div class="value is-warning">12</div></a>
+</div>
+<section class="card"><div class="card-body">
+  <h2 class="card-title">Samples by category</h2>
+  <ul class="bee-bars">
+    <li><span class="lbl">Fragrance</span><span class="track"><span class="fill" style="width:100%;background:#1caa52"></span></span><span class="val">38</span></li>
+    <li><span class="lbl">Chemicals</span><span class="track"><span class="fill" style="width:63%;background:#ffe699"></span></span><span class="val">24</span></li>
+    <li><span class="lbl">Natural</span><span class="track"><span class="fill" style="width:50%;background:#bdd7ee"></span></span><span class="val">19</span></li>
+  </ul>
+</div></section>
+
+<section class="card"><div class="card-body">
+  <h2 class="card-title">Messages and confirmation</h2>
+  <div class="alert alert-warning">Safety and regulatory data has not been filled in yet. Edit the ingredient to complete it.</div>
+  <div class="alert alert-success py-2 bee-caption">Sample SL-0117 created.</div>
+  <div class="d-flex flex-wrap gap-2 align-items-center">
+    <confirm-button url="@Url.Action("Reject", new { id = featured.Id })" danger="false"
+                    confirm-title="Reject this request?" confirm-message="@($"The request for {featured.Code} goes back to the formulator.")"
+                    confirm-text="Reject request" reason-label="Reason" reason-help="The formulator sees this reason.">Reject request</confirm-button>
+    <confirm-button url="@Url.Action("Delete", new { id = featured.Id })"
+                    confirm-title="@($"Delete {featured.Code} permanently?")" confirm-message="This can't be undone."
+                    confirm-text="Delete permanently">Delete permanently</confirm-button>
+    <form method="post" asp-controller="Dev" asp-action="Toast" class="d-inline">
+      <button type="submit" class="btn btn-outline-secondary">Show toast</button>
+    </form>
+  </div>
+</div></section>
+
+@section Scripts {
+  <partial name="_ValidationScriptsPartial" />
+}

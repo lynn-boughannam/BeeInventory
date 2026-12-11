@@ -14,6 +14,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="Beesline.BeeSample.Web.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Beesline.BeeSample.SharedKernel\Beesline.BeeSample.SharedKernel.csproj" />
     <ProjectReference Include="..\Modules\MasterData\Beesline.BeeSample.MasterData\Beesline.BeeSample.MasterData.csproj" />
     <ProjectReference Include="..\Modules\MasterData\Beesline.BeeSample.MasterData.Contracts\Beesline.BeeSample.MasterData.Contracts.csproj" />

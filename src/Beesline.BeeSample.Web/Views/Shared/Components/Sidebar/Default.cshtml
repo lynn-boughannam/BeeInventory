@@ -1,0 +1,48 @@
+@model IReadOnlyList<SidebarGroup>
+@{
+  void RenderLink(SidebarLink link)
+  {
+    <a class="bee-navlink @(link.IsActive ? "active" : null)" href="@link.Url" title="@link.Title" aria-current="@(link.IsActive ? "page" : null)">@Icons.Render(link.Icon)<span class="label">@link.Title</span></a>
+  }
+
+  void RenderGroup(SidebarGroup group)
+  {
+    if (group.Title is null)
+    {
+      foreach (var link in group.Links)
+      {
+        RenderLink(link);
+      }
+      return;
+    }
+
+    <div>
+      <button type="button" class="bee-navlink @(group.IsActive ? null : "collapsed")" data-bs-toggle="collapse" data-bs-target="#@group.Id" aria-controls="@group.Id" aria-expanded="@(group.IsActive ? "true" : "false")" title="@group.Title">
+        @Icons.Render(group.Icon ?? group.Links[0].Icon)<span class="label">@group.Title</span>@Icons.Render("chevron", "chev")
+      </button>
+      <div class="collapse @(group.IsActive ? "show" : null)" id="@group.Id">
+        <div class="bee-navsub">
+          @foreach (var link in group.Links)
+          {
+            RenderLink(link);
+          }
+        </div>
+      </div>
+    </div>
+  }
+}
+<nav class="bee-nav">
+  @foreach (var group in Model.Where(g => g.Section == MenuSection.Main))
+  {
+    RenderGroup(group);
+  }
+  @if (Model.Any(g => g.Section == MenuSection.Admin))
+  {
+    <div class="bee-navrule">
+      @foreach (var group in Model.Where(g => g.Section == MenuSection.Admin))
+      {
+        RenderGroup(group);
+      }
+    </div>
+  }
+</nav>

@@ -2,12 +2,18 @@ using Beesline.BeeSample.Ingredients;
 using Beesline.BeeSample.MasterData;
 using Beesline.BeeSample.SharedKernel;
 using Beesline.BeeSample.SharedKernel.Security;
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
+using Beesline.BeeSample.SharedKernel.Navigation;
 using Beesline.BeeSample.Web.Infrastructure;
+using Beesline.BeeSample.Web.Infrastructure.Navigation;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.Identity.Web;
+using Microsoft.Extensions.WebEncoders;
 using Microsoft.Identity.Web.UI;
 using Serilog;
 
@@ -25,9 +31,27 @@ try
 
     // Sign-in with Microsoft Entra ID (ARCHITECTURE §7). Tenant and client IDs come from configuration;
     // no client secret is needed for sign-in, and none is ever stored in a file.
-    builder.Services
-        .AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
-        .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("AzureAd"));
+    var entraConfigured = !string.IsNullOrWhiteSpace(builder.Configuration["AzureAd:TenantId"])
+        && !string.IsNullOrWhiteSpace(builder.Configuration["AzureAd:ClientId"]);
+    if (entraConfigured)
+    {
+        builder.Services
+            .AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+            .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("AzureAd"));
+    }
+    else if (builder.Environment.IsDevelopment())
+    {
+        // No Dev app registration on this machine yet: pages that need sign-in send the user to a page
+        // explaining how to configure it. Nobody can sign in this way.
+        builder.Services
+            .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(options => options.LoginPath = "/Dev/SignIn");
+    }
+    else
+    {
+        throw new InvalidOperationException(
+            "AzureAd:TenantId and AzureAd:ClientId must be configured outside Development.");
+    }
 
     // Every endpoint requires a signed-in user unless it opts out with [AllowAnonymous].
     builder.Services.AddAuthorization(options =>
@@ -41,9 +65,21 @@ try
         })
         .AddMicrosoftIdentityUI();
 
+    // Render non-ASCII text (dashes, accents, Arabic names) as is, instead of as numeric HTML entities.
+    builder.Services.Configure<WebEncoderOptions>(options =>
+        options.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
+
     builder.Services.AddHttpContextAccessor();
     builder.Services.AddScoped<ICurrentUser, CurrentUser>();
     builder.Services.AddSingleton<EnvironmentInfo>();
+
+    // Sidebar, breadcrumbs and record links. Modules register their own INavigationContributor.
+    builder.Services.AddScoped<NavigationService>();
+    builder.Services.AddSingleton<INavigationContributor, CoreNavigation>();
+    if (builder.Environment.IsDevelopment())
+    {
+        builder.Services.AddSingleton<INavigationContributor, DevNavigation>();
+    }
     builder.Services.AddHealthChecks().AddCheck<SqlServerHealthCheck>("database");
 
     // Modules: one line each (ARCHITECTURE §3).
@@ -62,6 +98,13 @@ try
     }
 
     app.UseHttpsRedirection();
+
+    // One fixed culture, so numbers bind with "." decimals whatever the server's Windows settings are.
+    // Display formats (dd-MMM-yyyy, 2-decimal weights) are set explicitly in BeeFormat.
+    app.UseRequestLocalization(options => options
+        .SetDefaultCulture("en-GB")
+        .AddSupportedCultures("en-GB")
+        .AddSupportedUICultures("en-GB"));
     app.UseSerilogRequestLogging();
     app.UseStaticFiles();
     app.UseRouting();

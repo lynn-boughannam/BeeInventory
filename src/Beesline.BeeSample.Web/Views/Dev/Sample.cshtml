@@ -1,0 +1,19 @@
+@model DemoSample
+<page-header title="@Model.Name" record="@Model.Code" subtitle="@($"{Model.Supplier} · {Model.Category}")">
+  <page-action href="@Url.Action("UiKit")">Back to the list</page-action>
+  <confirm-button url="@Url.Action("Delete", new { id = Model.Id })"
+                  confirm-title="@($"Delete {Model.Code} permanently?")" confirm-message="This can't be undone."
+                  confirm-text="Delete permanently">Delete</confirm-button>
+</page-header>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<partial name="_DemoDetail" model="Model" />
+
+<section class="card bee-page-narrow"><div class="card-body">
+  <h2 class="card-title">Sample request</h2>
+  <p>Nadia Ferro asked for 20 g of @Model.Code on 02-Dec-2026.</p>
+  <confirm-button url="@Url.Action("Reject", new { id = Model.Id })" danger="false"
+                  confirm-title="Reject this request?" confirm-message="@($"The request for {Model.Code} goes back to the formulator.")"
+                  confirm-text="Reject request" reason-label="Reason" reason-help="The formulator sees this reason.">Reject request</confirm-button>
+</div></section>

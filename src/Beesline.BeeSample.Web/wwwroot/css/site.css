@@ -1,0 +1,25 @@
+/*
+  App-only additions on top of beesample-theme.css.
+  beesample-theme.css stays identical to docs/design/ui-kit; put anything the Razor components need here.
+*/
+
+/* MVC validation messages and inputs (server and client side) in the BeeSample look */
+.field-validation-valid { display: none; }
+.field-validation-error { display: block; margin-top: .25rem; font-size: var(--bee-text-caption); color: var(--bee-danger); }
+.form-control.input-validation-error,
+.form-select.input-validation-error { border-color: var(--bee-danger); }
+.validation-summary-valid { display: none; }
+.validation-summary-errors ul { margin: 0; padding-left: 1.25rem; }
+
+/* <filter-bar> */
+.bee-filter-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem; margin-bottom: 1rem; }
+.bee-filter-search { flex: 1 1 18rem; max-width: 32rem; }
+.bee-filter-field { min-width: 12rem; }
+.bee-filter-field .form-label { margin-bottom: .25rem; }
+
+/* <record-link> */
+.bee-record-link { color: inherit; text-decoration: none; }
+.bee-record-link:hover, .bee-record-link:focus-visible { text-decoration: underline; }
+
+/* htmx: dim the grid while it reloads */
+.htmx-request.bee-table, .htmx-request .bee-table { opacity: .6; transition: opacity var(--bee-dur); }
