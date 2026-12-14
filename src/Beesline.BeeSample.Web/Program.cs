@@ -1,10 +1,10 @@
+using System.Text.Encodings.Web;
+using System.Text.Unicode;
 using Beesline.BeeSample.Ingredients;
 using Beesline.BeeSample.MasterData;
 using Beesline.BeeSample.SharedKernel;
-using Beesline.BeeSample.SharedKernel.Security;
-using System.Text.Encodings.Web;
-using System.Text.Unicode;
 using Beesline.BeeSample.SharedKernel.Navigation;
+using Beesline.BeeSample.SharedKernel.Security;
 using Beesline.BeeSample.Web.Infrastructure;
 using Beesline.BeeSample.Web.Infrastructure.Navigation;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -12,8 +12,8 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
-using Microsoft.Identity.Web;
 using Microsoft.Extensions.WebEncoders;
+using Microsoft.Identity.Web;
 using Microsoft.Identity.Web.UI;
 using Serilog;
 
