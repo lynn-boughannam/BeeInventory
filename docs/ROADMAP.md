@@ -31,17 +31,17 @@ Each step ends in something reviewable.
 - [ ] Entra ID app registrations (Dev / Staging / Live), app roles, BeeSample security groups — IT task, needs approval
 
 ## Step 3 — Solution skeleton (tech lead, ~2–3 days)
-- [ ] `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`
-- [ ] Projects: `Web`, `SharedKernel`, `MasterData` + `MasterData.Contracts`, `Ingredients` + `Ingredients.Contracts`, test projects
-- [ ] SharedKernel: `Entity` base, `Result<T>`, `IAuditable` + interceptor, `ICurrentUser`, `IClock`
-- [ ] Web: `Program.cs` with auth, global filters, error handling, Serilog, health checks
-- [ ] Layout + shared components from LOOK_AND_FEEL (header, sidebar, badge, grid, toasts)
-- [ ] Architecture tests enforcing module rules
-- [ ] `CLAUDE.md` pointing to `AI_GUIDELINES.md`
+- [x] `global.json`, `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`
+- [x] Projects: `Web`, `SharedKernel`, `MasterData` + `MasterData.Contracts`, `Ingredients` + `Ingredients.Contracts`, test projects
+- [x] SharedKernel: `Entity` base, `Result<T>`, `IAuditable` + interceptor, `ICurrentUser`, `IClock`
+- [x] Web: `Program.cs` with auth, global filters, error handling, Serilog, health checks
+- [x] Layout + shared components from LOOK_AND_FEEL (header, sidebar, badge, grid, toasts)
+- [x] Architecture tests enforcing module rules
+- [x] `CLAUDE.md` pointing to `AI_GUIDELINES.md`
 
 ## Step 3b — UI Kit (~2–3 days)
 - [x] Static UI Kit and theme ready: `docs/design/ui-kit/` (BeeSample look on Bootstrap 5.3)
-- [ ] Port it to Razor tag helpers and partials on `/Dev/UiKit`
+- [x] Port it to Razor tag helpers and partials on `/Dev/UiKit`
 - [ ] Review with key users → approved look and feel
 
 ## Step 4 — Reference vertical slice (~2 days)
