@@ -487,3 +487,5 @@ src/Beesline.BeeSample.Web/wwwroot/lib/
 # Serilog file sink output
 logs/
 
+# Release packages (tools/New-ReleasePackage.ps1)
+out/
