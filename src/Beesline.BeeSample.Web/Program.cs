@@ -2,11 +2,13 @@ using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using Beesline.BeeSample.Ingredients;
 using Beesline.BeeSample.MasterData;
+using Beesline.BeeSample.Samples;
 using Beesline.BeeSample.SharedKernel;
 using Beesline.BeeSample.SharedKernel.Navigation;
 using Beesline.BeeSample.SharedKernel.Security;
 using Beesline.BeeSample.Web.Areas.Ingredients;
 using Beesline.BeeSample.Web.Areas.MasterData;
+using Beesline.BeeSample.Web.Areas.Samples;
 using Beesline.BeeSample.Web.Infrastructure;
 using Beesline.BeeSample.Web.Infrastructure.Navigation;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -93,6 +95,7 @@ try
     // Sidebar, breadcrumbs and record links. Modules register their own INavigationContributor.
     builder.Services.AddScoped<NavigationService>();
     builder.Services.AddSingleton<INavigationContributor, CoreNavigation>();
+    builder.Services.AddSingleton<INavigationContributor, SamplesMenu>();
     builder.Services.AddSingleton<INavigationContributor, IngredientsMenu>();
     builder.Services.AddSingleton<INavigationContributor, MasterDataMenu>();
     if (builder.Environment.IsDevelopment())
@@ -105,6 +108,7 @@ try
     builder.Services.AddSharedKernel();
     builder.Services.AddMasterDataModule(builder.Configuration);
     builder.Services.AddIngredientsModule(builder.Configuration);
+    builder.Services.AddSamplesModule(builder.Configuration);
 
     var app = builder.Build();
 

@@ -1,0 +1,33 @@
+using Beesline.BeeSample.SharedKernel.Paging;
+using Beesline.BeeSample.SharedKernel.Results;
+
+namespace Beesline.BeeSample.Samples.Application.Samples;
+
+/// <summary>
+/// The only entry point the Samples controller uses (FEATURE_STANDARD §2). Stage A is served by
+/// <see cref="FakeSampleService"/>; Stage B adds the database implementation behind the same interface.
+/// </summary>
+public interface ISampleService
+{
+    Task<PagedResult<SampleListItemDto>> ListAsync(SampleListQuery query, CancellationToken ct);
+
+    /// <summary>Fails with NotFound when there is no sample with this ID.</summary>
+    Task<Result<SampleDetailsDto>> GetAsync(int id, CancellationToken ct);
+
+    /// <summary>Active entries of the pick lists and the active ingredients the form uses.</summary>
+    Task<SampleLookupsDto> GetLookupsAsync(CancellationToken ct);
+
+    /// <summary>Returns the new sample's ID. The code is assigned on save (decision D4, recommended).</summary>
+    Task<Result<int>> CreateAsync(CreateSampleCommand command, CancellationToken ct);
+
+    /// <summary>Fails when the sample is discarded (sample rule 5) or someone else saved it first.</summary>
+    Task<Result> UpdateAsync(UpdateSampleCommand command, CancellationToken ct);
+
+    /// <summary>Needs a reason of 1–500 characters. Fails while pieces are out with a formulator (sample rule 6).</summary>
+    Task<Result> DiscardAsync(int id, string reason, CancellationToken ct);
+
+    Task<Result> RestoreAsync(int id, CancellationToken ct);
+
+    /// <summary>Only for a sample nothing has ever happened to (sample rule 7). Otherwise discard it.</summary>
+    Task<Result> DeleteAsync(int id, CancellationToken ct);
+}

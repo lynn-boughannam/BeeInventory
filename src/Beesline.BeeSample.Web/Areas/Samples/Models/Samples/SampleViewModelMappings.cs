@@ -1,0 +1,205 @@
+using System.Globalization;
+using Beesline.BeeSample.Samples.Application.Samples;
+using Beesline.BeeSample.Samples.Domain;
+using Beesline.BeeSample.SharedKernel.Paging;
+using Beesline.BeeSample.Web.Infrastructure;
+using Beesline.BeeSample.Web.TagHelpers;
+using Microsoft.AspNetCore.Mvc.Rendering;
+
+namespace Beesline.BeeSample.Web.Areas.Samples.Models.Samples;
+
+/// <summary>DTO → view model and view model → command, written out by hand (AI_GUIDELINES §7).</summary>
+public static class SampleViewModelMappings
+{
+    public static PagedResult<SampleRowViewModel> ToRows(this PagedResult<SampleListItemDto> result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        return new PagedResult<SampleRowViewModel>([.. result.Items.Select(ToRow)], result.TotalCount, result.Page, result.PageSize);
+    }
+
+    public static SampleRowViewModel ToRow(this SampleListItemDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return new SampleRowViewModel(
+            dto.Id,
+            dto.Code,
+            dto.RmName,
+            CategoryText(dto.Category, dto.Orientation),
+            dto.Supplier,
+            BeeFormat.Weight(dto.RemainingGrams),
+            dto.RemainingGrams == 0,
+            BeeFormat.Date(dto.ReceivedOn),
+            BeeFormat.Date(dto.ExpiresOn),
+            dto.IsDiscarded);
+    }
+
+    public static SampleDetailsViewModel ToDetailsViewModel(this SampleDetailsDto dto, bool canManage)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        var live = dto.Pieces.Count(p => p.State is PieceState.InStock or PieceState.CheckedOut);
+        return new SampleDetailsViewModel
+        {
+            Id = dto.Id,
+            Code = dto.Code,
+            RmName = dto.RmName,
+            IsDiscarded = dto.Status == SampleStatus.Discarded,
+            DiscardNote = dto.Discard is { } d
+                ? $"Discarded on {BeeFormat.DateFromUtc(d.AtUtc)} by {d.By}: {d.Reason}"
+                : null,
+            Type = "Raw material",
+            Category = BeeFormat.Display(dto.Category)!,
+            Orientation = BeeFormat.Display(dto.Orientation),
+            Source = BeeFormat.Display(dto.Source)!,
+            Supplier = dto.Supplier.Name,
+            Function = dto.Function.Name,
+            PhysicalForm = dto.PhysicalForm.Name,
+            Project = dto.Project.Name,
+            HazardClass = BeeFormat.Display(dto.HazardClass)!,
+            DocumentsAvailable = dto.DocumentsAvailable ? "Yes" : "No",
+            NetWeight = dto.NetWeightGrams is null ? null : $"{BeeFormat.Weight(dto.NetWeightGrams)} {dto.UnitOfMeasure}",
+            ShelfLocation = dto.ShelfLocation,
+            Received = BeeFormat.Date(dto.FirstReceivedOn),
+            Expires = BeeFormat.Date(dto.ExpiresOn),
+            StockSummary = dto.Pieces.Count == 0
+                ? "Nothing received yet. Deliveries are recorded when stock arrives."
+                : $"{BeeFormat.Weight(dto.RemainingGrams)} {dto.UnitOfMeasure} across {live} {(live == 1 ? "piece" : "pieces")} in stock or checked out.",
+            Ingredients = [.. dto.Ingredients.Select(i => new SampleIngredientRow(i.IngredientId, i.Code, i.InciName))],
+            Pieces = OnePage(dto.Pieces.Select(ToPieceRow)),
+            Transactions = OnePage(dto.Transactions.Select(t => new SampleTransactionRow(
+                BeeFormat.Date(t.On), t.Kind, BeeFormat.Weight(t.Grams), t.Description, t.LoggedBy))),
+            Locations = OnePage(dto.Locations.Select(l => new SampleLocationRow(
+                BeeFormat.Date(l.Since), l.Location, l.MovedBy, l.Note ?? BeeFormat.Missing))),
+            Audit = dto.Audit,
+            CanManage = canManage,
+            CanDelete = canManage && !dto.HasHistory,
+        };
+    }
+
+    public static SampleFormViewModel ToFormViewModel(this SampleDetailsDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return new SampleFormViewModel
+        {
+            Id = dto.Id,
+            Code = dto.Code,
+            RowVersion = Convert.ToBase64String(dto.RowVersion),
+            RmName = dto.RmName,
+            Category = dto.Category,
+            Orientation = dto.Orientation,
+            Source = dto.Source,
+            SupplierId = dto.Supplier.Id,
+            FunctionId = dto.Function.Id,
+            PhysicalFormId = dto.PhysicalForm.Id,
+            ProjectId = dto.Project.Id,
+            HazardClass = dto.HazardClass,
+            DocumentsAvailable = dto.DocumentsAvailable,
+            NetWeightGrams = dto.NetWeightGrams,
+            IngredientIds = [.. dto.Ingredients.Select(i => i.IngredientId)],
+        };
+    }
+
+    /// <summary>Fills the pick lists, which are not posted back with the form.</summary>
+    public static SampleFormViewModel WithLookups(this SampleFormViewModel model, SampleLookupsDto lookups)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(lookups);
+        model.Suppliers = ToOptions(lookups.Suppliers);
+        model.Functions = ToOptions(lookups.Functions);
+        model.PhysicalForms = ToOptions(lookups.PhysicalForms);
+        model.Projects = ToOptions(lookups.Projects);
+        model.Ingredients = ToOptions(lookups.Ingredients);
+        return model;
+    }
+
+    /// <summary>Only called with a valid model, so the required values are present.</summary>
+    public static CreateSampleCommand ToCreateCommand(this SampleFormViewModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        return new CreateSampleCommand
+        {
+            RmName = model.RmName ?? string.Empty,
+            Category = model.Category.GetValueOrDefault(),
+            Orientation = model.Orientation,
+            Source = model.Source.GetValueOrDefault(),
+            SupplierId = model.SupplierId.GetValueOrDefault(),
+            FunctionId = model.FunctionId.GetValueOrDefault(),
+            PhysicalFormId = model.PhysicalFormId.GetValueOrDefault(),
+            ProjectId = model.ProjectId.GetValueOrDefault(),
+            HazardClass = model.HazardClass.GetValueOrDefault(),
+            DocumentsAvailable = model.DocumentsAvailable.GetValueOrDefault(),
+            NetWeightGrams = model.NetWeightGrams,
+            IngredientIds = model.IngredientIds,
+        };
+    }
+
+    public static UpdateSampleCommand ToUpdateCommand(this SampleFormViewModel model, int id)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        var fields = model.ToCreateCommand();
+        return new UpdateSampleCommand
+        {
+            Id = id,
+            RowVersion = DecodeRowVersion(model.RowVersion),
+            RmName = fields.RmName,
+            Category = fields.Category,
+            Orientation = fields.Orientation,
+            Source = fields.Source,
+            SupplierId = fields.SupplierId,
+            FunctionId = fields.FunctionId,
+            PhysicalFormId = fields.PhysicalFormId,
+            ProjectId = fields.ProjectId,
+            HazardClass = fields.HazardClass,
+            DocumentsAvailable = fields.DocumentsAvailable,
+            NetWeightGrams = fields.NetWeightGrams,
+            IngredientIds = fields.IngredientIds,
+        };
+    }
+
+    /// <summary>"Fragrance · Woody" for fragrances, otherwise just the category.</summary>
+    private static string CategoryText(SampleCategory category, FragranceOrientation? orientation) =>
+        orientation is null ? BeeFormat.Display(category)! : $"{BeeFormat.Display(category)} · {BeeFormat.Display(orientation)}";
+
+    private static SamplePieceRow ToPieceRow(SamplePieceDto p)
+    {
+        var (state, tone) = p.State switch
+        {
+            PieceState.InStock => ("In stock", BadgeTone.Success),
+            PieceState.CheckedOut => ("Checked out", BadgeTone.Info),
+            PieceState.Depleted => ("Depleted", BadgeTone.Neutral),
+            _ => ("Discarded", BadgeTone.Danger),
+        };
+        return new SamplePieceRow(
+            $"#{p.Number.ToString(CultureInfo.InvariantCulture)}",
+            p.SerialNumber,
+            p.Batch,
+            BeeFormat.Date(p.ReceivedOn),
+            BeeFormat.Date(p.ExpiresOn),
+            BeeFormat.Weight(p.ReceivedGrams),
+            BeeFormat.Weight(p.RemainingGrams),
+            state,
+            tone,
+            p.HeldBy ?? BeeFormat.Missing);
+    }
+
+    /// <summary>All rows as a single page, so a short read-only table can use &lt;bee-grid&gt;.</summary>
+    private static PagedResult<T> OnePage<T>(IEnumerable<T> rows)
+    {
+        List<T> items = [.. rows];
+        return new PagedResult<T>(items, items.Count, 1, Math.Max(items.Count, 1));
+    }
+
+    private static List<SelectListItem> ToOptions(IEnumerable<LookupItemDto> items) =>
+        [.. items.Select(i => new SelectListItem(i.Name, i.Id.ToString(CultureInfo.InvariantCulture)))];
+
+    /// <summary>A tampered or missing token gives an empty one, which the service treats as "changed by someone else".</summary>
+    private static byte[] DecodeRowVersion(string? value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return [];
+        }
+
+        var buffer = new byte[value.Length];
+        return Convert.TryFromBase64String(value, buffer, out var written) ? buffer[..written] : [];
+    }
+}
