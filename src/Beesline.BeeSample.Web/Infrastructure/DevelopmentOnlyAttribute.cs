@@ -35,6 +35,7 @@ public sealed class DevelopmentOnlyAttribute : Attribute, IAuthorizationFilter
         context.Result = new ChallengeResult();
     }
 
-    private static bool IsLocal(HttpContext http) =>
+    /// <summary>The request comes from this machine (the developer's own browser).</summary>
+    public static bool IsLocal(HttpContext http) =>
         http.Connection.RemoteIpAddress is { } address && IPAddress.IsLoopback(address);
 }

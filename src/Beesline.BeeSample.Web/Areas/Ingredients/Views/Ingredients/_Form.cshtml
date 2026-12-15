@@ -1,0 +1,47 @@
+@model IngredientFormViewModel
+@{
+  var cancelUrl = Model.Id is null ? Url.Action("Index") : Url.Action("Details", new { id = Model.Id });
+}
+<form method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" class="bee-form">
+  <input type="hidden" asp-for="RowVersion" />
+
+  <form-section title="Identification">
+    <bee-field asp-for="InciName" />
+    <bee-field asp-for="ChemicalFamilyId" asp-items="Model.ChemicalFamilies" option-label="Not recorded" />
+    <bee-field asp-for="RegulatoryFunctionId" asp-items="Model.RegulatoryFunctions" option-label="Not recorded" />
+    <bee-field asp-for="MolecularFormula" />
+    <bee-field asp-for="MolecularWeight" />
+    <bee-field asp-for="CasNumbers" col="col-md-6" />
+  </form-section>
+
+  <form-section title="Regulatory status">
+    <bee-field asp-for="EuRegulation" option-label="Not recorded" />
+    <bee-field asp-for="ChinaListed" option-label="Not recorded" />
+    <bee-field asp-for="EuAnnex" />
+    <bee-field asp-for="Restriction" />
+    <bee-field asp-for="EuOpinion" />
+  </form-section>
+
+  <form-section title="Safety">
+    <bee-field asp-for="EndocrineDisruptor" option-label="Not recorded" />
+    <bee-field asp-for="Cmr" option-label="Not recorded" />
+    <bee-field asp-for="DermalAbsorption" />
+    <bee-field asp-for="Noael" />
+  </form-section>
+
+  <form-section title="Environmental">
+    <bee-field asp-for="Biodegradability" option-label="Not recorded" />
+    <bee-field asp-for="Pbt" option-label="Not recorded" />
+    <bee-field asp-for="AquaticToxicity" option-label="Not recorded" />
+    <bee-field asp-for="HazardStatements" />
+  </form-section>
+
+  <form-section title="Ratings and comments">
+    <bee-field asp-for="YukaRating" asp-items="IngredientFormViewModel.Ratings" option-label="Not rated" />
+    <bee-field asp-for="InciBeautyRating" asp-items="IngredientFormViewModel.Ratings" option-label="Not rated" />
+    <bee-field asp-for="BeeslineRating" asp-items="IngredientFormViewModel.Ratings" option-label="Not rated" />
+    <bee-field asp-for="Comments" />
+  </form-section>
+
+  <form-actions cancel-url="@cancelUrl" />
+</form>

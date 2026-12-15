@@ -3,8 +3,9 @@ namespace Beesline.BeeSample.SharedKernel.Paging;
 /// <summary>
 /// Paging, sorting and search for a list screen. Bound from the query string, so a list view can be shared by URL
 /// (LOOK_AND_FEEL §4). Services read the Safe* values, never the raw ones.
+/// A feature adds its own filters by deriving from it ({Entity}ListQuery, FEATURE_STANDARD §2).
 /// </summary>
-public sealed class ListQuery
+public class ListQuery
 {
     public const int DefaultPageSize = 25;
     public const int MaxPageSize = 100;

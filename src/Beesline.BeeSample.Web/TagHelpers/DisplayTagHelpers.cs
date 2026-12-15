@@ -281,3 +281,75 @@ public sealed class ConfirmButtonTagHelper : TagHelper
         }
     }
 }
+
+/// <summary>
+/// A 1–5 rating as coloured pips plus the number (LOOK_AND_FEEL §3). Empty shows "Not rated".
+/// <code>&lt;rating-pips value="@Model.YukaRating" /&gt;</code>
+/// </summary>
+[HtmlTargetElement("rating-pips", TagStructure = TagStructure.WithoutEndTag)]
+public sealed class RatingPipsTagHelper : TagHelper
+{
+    public const int Max = 5;
+
+    public int? Value { get; set; }
+
+    public override void Process(TagHelperContext context, TagHelperOutput output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+
+        output.TagName = "span";
+        output.TagMode = TagMode.StartTagAndEndTag;
+        if (Value is not (>= 1 and <= Max) || Value is not { } value)
+        {
+            output.Attributes.SetAttribute("class", "bee-not-recorded");
+            output.Content.SetContent("Not rated");
+            return;
+        }
+
+        var text = $"{value}/{Max}";
+        output.Attributes.SetAttribute("class", "bee-pips");
+        output.Attributes.SetAttribute("title", text);
+        var html = output.Content.AppendHtml("<span class=\"pips\" aria-hidden=\"true\">");
+        for (var pip = 1; pip <= Max; pip++)
+        {
+            html.AppendHtml(pip <= value ? $"<span class=\"pip r{value}\"></span>" : "<span class=\"pip\"></span>");
+        }
+
+        html.AppendHtml("</span><span class=\"value\">").Append(text).AppendHtml("</span>");
+    }
+}
+
+/// <summary>
+/// One labelled value in a details list (&lt;dl class="bee-dl"&gt;). Shows "Not recorded" when the value
+/// is empty, so missing data never looks like a blank. Child content, when given, replaces the value.
+/// <code>&lt;detail-item label="EU Annex" value="@Model.EuAnnex" /&gt;</code>
+/// </summary>
+[HtmlTargetElement("detail-item")]
+public sealed class DetailItemTagHelper : TagHelper
+{
+    public string Label { get; set; } = string.Empty;
+
+    public string? Value { get; set; }
+
+    public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
+    {
+        ArgumentNullException.ThrowIfNull(output);
+
+        var child = await output.GetChildContentAsync();
+        output.TagName = "div";
+        output.TagMode = TagMode.StartTagAndEndTag;
+        var html = output.Content.AppendHtml("<dt>").Append(Label).AppendHtml("</dt>");
+        if (!child.IsEmptyOrWhiteSpace)
+        {
+            html.AppendHtml("<dd>").AppendHtml(child).AppendHtml("</dd>");
+        }
+        else if (string.IsNullOrWhiteSpace(Value))
+        {
+            html.AppendHtml("<dd class=\"bee-not-recorded\">Not recorded</dd>");
+        }
+        else
+        {
+            html.AppendHtml("<dd>").Append(Value).AppendHtml("</dd>");
+        }
+    }
+}

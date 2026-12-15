@@ -1,0 +1,29 @@
+@model IngredientIndexViewModel
+<bee-grid result="Model.Items" query="Model.Query" default-sort="@IngredientListQuery.SortByCode" noun="ingredients"
+          empty-text="No ingredients match. Clear the search or filters to see them all.">
+  <bee-column title="Code" sort="@IngredientListQuery.SortByCode" />
+  <bee-column title="INCI name" sort="@IngredientListQuery.SortByName" />
+  <bee-column title="Chemical family" sort="@IngredientListQuery.SortByFamily" />
+  <bee-column title="CAS numbers" />
+  <bee-column title="Regulatory function" sort="@IngredientListQuery.SortByFunction" />
+  <bee-column title="Used in" sort="@IngredientListQuery.SortByUsedIn" numeric="true" />
+  <bee-rows>
+    @foreach (var row in Model.Items.Items)
+    {
+      <tr data-href="@Url.Action("Details", new { id = row.Id })" class="@(row.IsIncomplete ? "bee-row-incomplete" : null)">
+        <td><record-link type="@IngredientsMenu.IngredientRecordType" id="row.Id" text="@row.Code" /></td>
+        <td>
+          @row.InciName
+          @if (!row.IsActive)
+          {
+            <status-badge status="Inactive" />
+          }
+        </td>
+        <td>@row.ChemicalFamily</td>
+        <td>@row.CasNumbers</td>
+        <td>@row.RegulatoryFunction</td>
+        <td class="bee-num">@BeeFormat.Count(row.UsedInCount)</td>
+      </tr>
+    }
+  </bee-rows>
+</bee-grid>

@@ -124,7 +124,7 @@ public sealed partial class UiKitPageTests
     }
 
     [Fact]
-    public async Task Home_DevelopmentWithoutEntraIds_SendsToSignInSetupPage()
+    public async Task Home_DevelopmentWithoutEntraIdsOnLocalhost_SendsToTestUserSignIn()
     {
         await using var factory = new WebFactory { EntraConfigured = false };
         using var client = factory.CreateClient();
@@ -133,7 +133,8 @@ public sealed partial class UiKitPageTests
         var html = await response.Content.ReadAsStringAsync(Ct);
 
         response.RequestMessage!.RequestUri!.AbsolutePath.ShouldBe("/Dev/SignIn");
-        html.ShouldContain("dotnet user-secrets set \"AzureAd:ClientId\"");
+        html.ShouldContain("Sign in as a test user");
+        html.ShouldContain("Nadia Ferro · Admin");
     }
 
     [Fact]

@@ -23,3 +23,9 @@
 
 /* htmx: dim the grid while it reloads */
 .htmx-request.bee-table, .htmx-request .bee-table { opacity: .6; transition: opacity var(--bee-dur); }
+
+/* Sign out as a form button (test sign-in in Development) */
+button.bee-signout { border: 0; background: none; }
+
+/* A form made of several <form-section> cards, spaced like the page itself */
+.bee-form { display: flex; flex-direction: column; gap: 1.5rem; }

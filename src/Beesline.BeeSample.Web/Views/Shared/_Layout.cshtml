@@ -53,7 +53,16 @@
       <div class="bee-topbar-right">
         @if (CurrentUser.IsAuthenticated)
         {
-          <a class="bee-signout" asp-area="MicrosoftIdentity" asp-controller="Account" asp-action="SignOut">@Icons.Render("signout")Sign out</a>
+          @if (Env.UsesTestSignIn)
+          {
+            <form method="post" asp-area="" asp-controller="SignInSetup" asp-action="SignOutTestUser">
+              <button type="submit" class="bee-signout">@Icons.Render("signout")Sign out</button>
+            </form>
+          }
+          else
+          {
+            <a class="bee-signout" asp-area="MicrosoftIdentity" asp-controller="Account" asp-action="SignOut">@Icons.Render("signout")Sign out</a>
+          }
         }
       </div>
     </header>

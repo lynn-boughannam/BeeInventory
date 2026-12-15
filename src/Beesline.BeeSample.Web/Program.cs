@@ -5,6 +5,7 @@ using Beesline.BeeSample.MasterData;
 using Beesline.BeeSample.SharedKernel;
 using Beesline.BeeSample.SharedKernel.Navigation;
 using Beesline.BeeSample.SharedKernel.Security;
+using Beesline.BeeSample.Web.Areas.Ingredients;
 using Beesline.BeeSample.Web.Infrastructure;
 using Beesline.BeeSample.Web.Infrastructure.Navigation;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -12,6 +13,7 @@ using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.Extensions.Options;
 using Microsoft.Extensions.WebEncoders;
 using Microsoft.Identity.Web;
 using Microsoft.Identity.Web.UI;
@@ -31,9 +33,7 @@ try
 
     // Sign-in with Microsoft Entra ID (ARCHITECTURE §7). Tenant and client IDs come from configuration;
     // no client secret is needed for sign-in, and none is ever stored in a file.
-    var entraConfigured = !string.IsNullOrWhiteSpace(builder.Configuration["AzureAd:TenantId"])
-        && !string.IsNullOrWhiteSpace(builder.Configuration["AzureAd:ClientId"]);
-    if (entraConfigured)
+    if (EnvironmentInfo.IsEntraConfigured(builder.Configuration))
     {
         builder.Services
             .AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
@@ -41,8 +41,8 @@ try
     }
     else if (builder.Environment.IsDevelopment())
     {
-        // No Dev app registration on this machine yet: pages that need sign-in send the user to a page
-        // explaining how to configure it. Nobody can sign in this way.
+        // No Dev app registration on this machine yet: pages that need sign-in send the user to /Dev/SignIn,
+        // where the developer signs in as a test user on their own machine (localhost only).
         builder.Services
             .AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(options => options.LoginPath = "/Dev/SignIn");
@@ -53,9 +53,25 @@ try
             "AzureAd:TenantId and AzureAd:ClientId must be configured outside Development.");
     }
 
+    // Signed in but not allowed: show the app's own "no access" page. Microsoft.Identity.Web's default page is a
+    // Razor Page, which BeeSample doesn't map, so it would be a 404. Applies to Entra ID and test sign-in alike.
+    builder.Services.PostConfigure<CookieAuthenticationOptions>(
+        CookieAuthenticationDefaults.AuthenticationScheme,
+        options => options.AccessDeniedPath = "/Error/403");
+
+    // Invented data (Stage A prototypes) is for Development only (FEATURE_STANDARD §7).
+    if (!builder.Environment.IsDevelopment()
+        && builder.Configuration.GetSection("Modules").GetChildren().Any(m => m.GetValue<bool>("UseFakeData")))
+    {
+        throw new InvalidOperationException(
+            $"Modules:*:UseFakeData is on in the {builder.Environment.EnvironmentName} environment. Invented data is allowed in Development only.");
+    }
+
     // Every endpoint requires a signed-in user unless it opts out with [AllowAnonymous].
+    // Modules add their own policies as PolicyDefinitions (see ModulePolicies).
     builder.Services.AddAuthorization(options =>
         options.FallbackPolicy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build());
+    builder.Services.AddSingleton<IConfigureOptions<AuthorizationOptions>, ModulePolicies>();
 
     builder.Services
         .AddControllersWithViews(options =>
@@ -76,6 +92,7 @@ try
     // Sidebar, breadcrumbs and record links. Modules register their own INavigationContributor.
     builder.Services.AddScoped<NavigationService>();
     builder.Services.AddSingleton<INavigationContributor, CoreNavigation>();
+    builder.Services.AddSingleton<INavigationContributor, IngredientsMenu>();
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddSingleton<INavigationContributor, DevNavigation>();

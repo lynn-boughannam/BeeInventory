@@ -1,21 +1,35 @@
+using Beesline.BeeSample.Ingredients.Application.Ingredients;
+using Beesline.BeeSample.SharedKernel.Security;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
 
 namespace Beesline.BeeSample.Ingredients.Tests;
 
-// Smoke test for the empty module shell. Real feature tests arrive with the reference slice
-// in Ingredients/ (FEATURE_STANDARD §2: {Entity}Tests, {Entity}ServiceTests, validator tests).
 public class IngredientsModuleTests
 {
     [Fact]
-    public void AddIngredientsModule_WithConfiguration_ReturnsSameServiceCollection()
+    public void AddIngredientsModule_UseFakeDataOn_RegistersFakeServiceAndPolicies()
     {
         var services = new ServiceCollection();
 
-        var result = services.AddIngredientsModule(new EmptyConfiguration());
+        services.AddIngredientsModule(new StubConfiguration(new() { [IngredientsModule.UseFakeDataKey] = "true" }));
 
-        result.ShouldBeSameAs(services);
+        services.ShouldContain(d => d.ServiceType == typeof(IIngredientService) && d.ImplementationType == typeof(FakeIngredientService));
+        services.Count(d => d.ServiceType == typeof(PolicyDefinition)).ShouldBe(2);
+    }
+
+    [Fact]
+    public void AddIngredientsModule_UseFakeDataOff_ServiceFailsWithExplanationWhenUsed()
+    {
+        var services = new ServiceCollection();
+        services.AddIngredientsModule(new StubConfiguration([]));
+        using var provider = services.BuildServiceProvider();
+        using var scope = provider.CreateScope();
+
+        var error = Should.Throw<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<IIngredientService>());
+
+        error.Message.ShouldContain(IngredientsModule.UseFakeDataKey);
     }
 
     [Fact]
@@ -26,12 +40,12 @@ public class IngredientsModuleTests
         Should.Throw<ArgumentNullException>(() => services.AddIngredientsModule(null!));
     }
 
-    private sealed class EmptyConfiguration : IConfiguration
+    private sealed class StubConfiguration(Dictionary<string, string?> values) : IConfiguration
     {
         public string? this[string key]
         {
-            get => null;
-            set { }
+            get => values.GetValueOrDefault(key);
+            set => values[key] = value;
         }
 
         public IEnumerable<IConfigurationSection> GetChildren() => [];
@@ -39,6 +53,6 @@ public class IngredientsModuleTests
         public IChangeToken GetReloadToken() => new CancellationChangeToken(CancellationToken.None);
 
         public IConfigurationSection GetSection(string key) =>
-            throw new NotSupportedException("The module shell reads no configuration yet.");
+            throw new NotSupportedException("The module reads single keys only.");
     }
 }
