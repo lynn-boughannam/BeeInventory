@@ -582,7 +582,8 @@
         "type": "Project",
         "dependencies": {
           "Beesline.BeeSample.Ingredients.Contracts": "[1.0.0, )",
-          "Beesline.BeeSample.SharedKernel": "[1.0.0, )"
+          "Beesline.BeeSample.SharedKernel": "[1.0.0, )",
+          "FluentValidation": "[12.2.0, )"
         }
       },
       "beesline.beesample.ingredients.contracts": {
@@ -610,6 +611,12 @@
           "Microsoft.EntityFrameworkCore": "[10.0.16, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.16, )"
         }
+      },
+      "FluentValidation": {
+        "type": "CentralTransitive",
+        "requested": "[12.2.0, )",
+        "resolved": "12.2.0",
+        "contentHash": "DR3lFbdnKucaaj1/8zMNOACMz/64igzox1yVZSFVsLxYB5mxAB+wFP1WZ8fjwrZnbU1KA1DoMzHKYKxUfuZ4wQ=="
       },
       "Microsoft.Bcl.Cryptography": {
         "type": "CentralTransitive",

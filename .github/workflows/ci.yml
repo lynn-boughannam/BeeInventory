@@ -88,6 +88,7 @@ jobs:
           ASPNETCORE_ENVIRONMENT: Development
           EF_CONTEXTS: >-
             MasterDataDbContext|src/Modules/MasterData/Beesline.BeeSample.MasterData/Beesline.BeeSample.MasterData.csproj
+            IngredientsDbContext|src/Modules/Ingredients/Beesline.BeeSample.Ingredients/Beesline.BeeSample.Ingredients.csproj
         run: |
           for entry in $EF_CONTEXTS; do
             context="${entry%%|*}"

@@ -1,4 +1,7 @@
 using Beesline.BeeSample.Ingredients.Application.Ingredients;
+using Beesline.BeeSample.Ingredients.Infrastructure;
+using Beesline.BeeSample.SharedKernel.Persistence;
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -6,7 +9,7 @@ namespace Beesline.BeeSample.Ingredients;
 
 public static class IngredientsModule
 {
-    /// <summary>Set to true to serve invented data (Stage A). The Web host refuses it outside Development.</summary>
+    /// <summary>Set to true to serve the prototype's invented data instead of the database. The Web host refuses it outside Development.</summary>
     public const string UseFakeDataKey = "Modules:Ingredients:UseFakeData";
 
     /// <summary>
@@ -22,6 +25,13 @@ public static class IngredientsModule
             services.AddSingleton(policy);
         }
 
+        // Registered either way: dotnet ef and the Development sample data page need the database.
+        services.AddModuleDbContext<IngredientsDbContext>(configuration, IngredientsDbContext.Schema);
+        services.AddScoped<IIngredientsDbContext>(provider => provider.GetRequiredService<IngredientsDbContext>());
+        services.AddScoped<IDevSampleData, IngredientsSampleData>();
+        services.AddSingleton<IValidator<CreateIngredientCommand>, CreateIngredientCommandValidator>();
+        services.AddSingleton<IValidator<UpdateIngredientCommand>, UpdateIngredientCommandValidator>();
+
         if (bool.TryParse(configuration[UseFakeDataKey], out var useFakeData) && useFakeData)
         {
             services.AddSingleton<FakeIngredientService.Store>();
@@ -29,10 +39,7 @@ public static class IngredientsModule
         }
         else
         {
-            // Stage A: the database implementation arrives in Stage B (FEATURE_STANDARD §7). Until then the app
-            // still starts, but opening an Ingredients page says why it can't work.
-            services.AddScoped<IIngredientService>(_ => throw new InvalidOperationException(
-                $"The Ingredients module has only invented data so far. Set {UseFakeDataKey} to true (Development only)."));
+            services.AddScoped<IIngredientService, IngredientService>();
         }
 
         return services;
