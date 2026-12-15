@@ -23,6 +23,12 @@ public interface ISampleService
     /// <summary>Fails when the sample is discarded (sample rule 5) or someone else saved it first.</summary>
     Task<Result> UpdateAsync(UpdateSampleCommand command, CancellationToken ct);
 
+    /// <summary>
+    /// Adds the delivery's pieces, a "Received" history entry and, on the first delivery, the shelf location.
+    /// Fails on a discarded sample, pieces that don't add up, a taken shelf place, or a sample changed since the form opened.
+    /// </summary>
+    Task<Result> ReceiveAsync(ReceiveDeliveryCommand command, CancellationToken ct);
+
     /// <summary>Needs a reason of 1–500 characters. Fails while pieces are out with a formulator (sample rule 6).</summary>
     Task<Result> DiscardAsync(int id, string reason, CancellationToken ct);
 

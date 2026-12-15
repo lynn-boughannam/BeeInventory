@@ -92,6 +92,40 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
         return View(model.WithLookups(await samples.GetLookupsAsync(ct)));
     }
 
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Receive(int id, CancellationToken ct)
+    {
+        var result = await samples.GetAsync(id, ct);
+        return result.IsSuccess ? View(result.Value.ToReceiveViewModel()) : NotFound();
+    }
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Receive(int id, SampleReceiveViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        if (ModelState.IsValid)
+        {
+            var result = await samples.ReceiveAsync(model.ToReceiveCommand(id), ct);
+            if (result.IsSuccess)
+            {
+                TempData.Success($"{BeeFormat.Weight(model.QuantityGrams)} g received for {model.Code} in {model.PieceCount} pieces.");
+                return RedirectToAction(nameof(Details), new { id, tab = "stock" });
+            }
+
+            if (IsNotFound(result))
+            {
+                return NotFound();
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        model.Id = id;
+        return View(model);
+    }
+
     [HttpPost]
     [Authorize(Policy = SamplesPolicies.Manage)]
     public async Task<IActionResult> Discard(int id, string? reason, CancellationToken ct) =>

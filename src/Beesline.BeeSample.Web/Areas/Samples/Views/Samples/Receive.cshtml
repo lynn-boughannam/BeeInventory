@@ -1,0 +1,32 @@
+@model SampleReceiveViewModel
+<page-header title="Receive delivery" record="@Model.Code" subtitle="@($"{Model.Code} · {Model.RmName}. The serial number is assigned when you save.")" />
+
+<form method="post" asp-action="Receive" asp-route-id="@Model.Id" class="bee-form">
+  <input type="hidden" asp-for="RowVersion" />
+  <input type="hidden" asp-for="Code" />
+  <input type="hidden" asp-for="RmName" />
+  <input type="hidden" asp-for="NeedsShelfLocation" />
+
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+  <form-section title="Delivery">
+    <bee-field asp-for="ReceivedOn" />
+    <bee-field asp-for="ExpiresOn" />
+    <bee-field asp-for="Batch" />
+  </form-section>
+
+  <form-section title="Quantity and pieces">
+    <bee-field asp-for="QuantityGrams" />
+    <bee-field asp-for="PieceCount" />
+    <bee-field asp-for="PieceWeights" />
+  </form-section>
+
+  @if (Model.NeedsShelfLocation)
+  {
+    <form-section title="Shelf location">
+      <bee-field asp-for="ShelfLocation" />
+    </form-section>
+  }
+
+  <form-actions save-text="Receive" pending-text="Receiving…" cancel-url="@Url.Action("Details", new { id = Model.Id })" />
+</form>

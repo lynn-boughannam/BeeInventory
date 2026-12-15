@@ -11,6 +11,8 @@ namespace Beesline.BeeSample.Web.Areas.Samples.Models.Samples;
 /// <summary>DTO → view model and view model → command, written out by hand (AI_GUIDELINES §7).</summary>
 public static class SampleViewModelMappings
 {
+    private static readonly char[] _weightSeparators = ['\r', '\n', ' ', '\t', ';'];
+
     public static PagedResult<SampleRowViewModel> ToRows(this PagedResult<SampleListItemDto> result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -59,6 +61,7 @@ public static class SampleViewModelMappings
             NetWeight = dto.NetWeightGrams is null ? null : $"{BeeFormat.Weight(dto.NetWeightGrams)} {dto.UnitOfMeasure}",
             ShelfLocation = dto.ShelfLocation,
             Received = BeeFormat.Date(dto.FirstReceivedOn),
+            LastReceived = BeeFormat.Date(dto.LastReceivedOn),
             Expires = BeeFormat.Date(dto.ExpiresOn),
             StockSummary = dto.Pieces.Count == 0
                 ? "Nothing received yet. Deliveries are recorded when stock arrives."
@@ -72,6 +75,7 @@ public static class SampleViewModelMappings
             Audit = dto.Audit,
             CanManage = canManage,
             CanDelete = canManage && !dto.HasHistory,
+            CanReceive = canManage && dto.Status == SampleStatus.Active,
         };
     }
 
@@ -95,6 +99,37 @@ public static class SampleViewModelMappings
             DocumentsAvailable = dto.DocumentsAvailable,
             NetWeightGrams = dto.NetWeightGrams,
             IngredientIds = [.. dto.Ingredients.Select(i => i.IngredientId)],
+        };
+    }
+
+    public static SampleReceiveViewModel ToReceiveViewModel(this SampleDetailsDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return new SampleReceiveViewModel
+        {
+            Id = dto.Id,
+            Code = dto.Code,
+            RmName = dto.RmName,
+            NeedsShelfLocation = dto.ShelfLocation is null,
+            RowVersion = Convert.ToBase64String(dto.RowVersion),
+        };
+    }
+
+    /// <summary>Only called with a valid model. Piece weights are split on lines, spaces and semicolons.</summary>
+    public static ReceiveDeliveryCommand ToReceiveCommand(this SampleReceiveViewModel model, int id)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        return new ReceiveDeliveryCommand
+        {
+            SampleId = id,
+            RowVersion = DecodeRowVersion(model.RowVersion),
+            ReceivedOn = model.ReceivedOn.GetValueOrDefault(),
+            ExpiresOn = model.ExpiresOn.GetValueOrDefault(),
+            Batch = model.Batch ?? string.Empty,
+            QuantityGrams = model.QuantityGrams.GetValueOrDefault(),
+            PieceCount = model.PieceCount.GetValueOrDefault(),
+            PieceWeights = SplitWeights(model.PieceWeights),
+            ShelfLocation = model.NeedsShelfLocation ? model.ShelfLocation : null,
         };
     }
 
@@ -180,6 +215,13 @@ public static class SampleViewModelMappings
             tone,
             p.HeldBy ?? BeeFormat.Missing);
     }
+
+    /// <summary>A weight that isn't a number becomes 0, which the service refuses with a clear message.</summary>
+    private static List<decimal> SplitWeights(string? text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : [.. text.Split(_weightSeparators, StringSplitOptions.RemoveEmptyEntries)
+                .Select(w => decimal.TryParse(w, NumberStyles.Number, CultureInfo.InvariantCulture, out var grams) ? grams : 0m)];
 
     /// <summary>All rows as a single page, so a short read-only table can use &lt;bee-grid&gt;.</summary>
     private static PagedResult<T> OnePage<T>(IEnumerable<T> rows)

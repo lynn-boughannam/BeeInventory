@@ -262,6 +262,159 @@ public class FakeSampleServiceTests
         lookups.Ingredients[0].Name.ShouldBe("Lunaria Seed Ester · INCI0001");
     }
 
+    [Fact]
+    public async Task ReceiveAsync_FirstDelivery_AddsEqualPiecesAndShelvesTheSample()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(18, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { ShelfLocation = "g1" }, Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        var received = (await service.GetAsync(18, Ct)).Value;
+        received.Pieces.Select(p => p.ReceivedGrams).ShouldBe([33.33m, 33.33m, 33.34m]);
+        received.Pieces.Select(p => p.Number).ShouldBe([1, 2, 3]);
+        received.Pieces.ShouldAllBe(p => p.SerialNumber == "SN-26-0120" && p.State == PieceState.InStock);
+        received.RemainingGrams.ShouldBe(100m);
+        received.ShelfLocation.ShouldBe("G1");
+        received.Locations.ShouldHaveSingleItem().Location.ShouldBe("G1");
+        received.Transactions.ShouldHaveSingleItem().Description.ShouldBe("3 pieces, serial SN-26-0120, batch B-TEST-1");
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_DiscardedSamplesPlace_IsFreeAgain()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(18, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { ShelfLocation = "G1-2" }, Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_TakenPlace_IsRefused()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(18, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { ShelfLocation = "G1-1" }, Ct);
+
+        var error = result.Errors.ShouldHaveSingleItem();
+        error.Field.ShouldBe("ShelfLocation");
+        error.Message.ShouldBe("G1-1 is taken. Enter just the cell (G1) to get the next free sublevel.");
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_FirstDeliveryWithoutPlace_AsksForIt()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(18, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample), Ct);
+
+        result.Errors.ShouldHaveSingleItem().Field.ShouldBe("ShelfLocation");
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_MoreOfAnExistingSample_NumbersOnAndKeepsTheFirstReceptionDate()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(7, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { PieceWeights = [40m, 60m], PieceCount = 2 }, Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        var received = (await service.GetAsync(7, Ct)).Value;
+        received.Pieces.Count.ShouldBe(6);
+        received.Pieces.TakeLast(2).Select(p => (p.Number, p.ReceivedGrams)).ShouldBe([(5, 40m), (6, 60m)]);
+        received.FirstReceivedOn.ShouldBe(sample.FirstReceivedOn);
+        received.LastReceivedOn.ShouldBe(new DateOnly(2026, 12, 14));
+        received.ShelfLocation.ShouldBe(sample.ShelfLocation);
+        received.Locations.Count.ShouldBe(sample.Locations.Count);
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_WeightsThatDontAddUp_SaysByHowMuch()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(7, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { PieceWeights = [50m, 49.99m], PieceCount = 2 }, Ct);
+
+        result.Errors.ShouldHaveSingleItem().Message.ShouldBe(
+            "The piece weights add up to 99.99 g, not 100.00 g. Correct a weight or the quantity.");
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_WrongNumberOfWeights_IsRefused()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(7, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { PieceWeights = [100m] }, Ct);
+
+        result.Errors.ShouldHaveSingleItem().Message.ShouldBe("Enter one weight per piece: 3 pieces, 1 weights.");
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_ExpiryNotAfterReception_IsRefused()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(7, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { ExpiresOn = new DateOnly(2026, 12, 14) }, Ct);
+
+        result.Errors.ShouldHaveSingleItem().Field.ShouldBe("ExpiresOn");
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(10.005)]
+    public async Task ReceiveAsync_InvalidQuantity_IsRefused(decimal grams)
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(7, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { QuantityGrams = grams }, Ct);
+
+        result.Errors.ShouldHaveSingleItem().Field.ShouldBe("QuantityGrams");
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_SampleChangedSinceTheFormOpened_IsRefused()
+    {
+        var service = CreateService();
+        var opened = (await service.GetAsync(7, Ct)).Value;
+        await service.ReceiveAsync(Delivery(opened), Ct);
+
+        var result = await service.ReceiveAsync(Delivery(opened), Ct);
+
+        result.Errors.ShouldHaveSingleItem().Type.ShouldBe(ErrorType.Conflict);
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_DiscardedSample_IsRefused()
+    {
+        var service = CreateService();
+        var discarded = (await service.GetAsync(1, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(discarded), Ct);
+
+        result.Errors.ShouldHaveSingleItem().Message.ShouldContain("Restore it to the library first");
+    }
+
+    private static ReceiveDeliveryCommand Delivery(SampleDetailsDto sample) => new()
+    {
+        SampleId = sample.Id,
+        RowVersion = sample.RowVersion,
+        ReceivedOn = new DateOnly(2026, 12, 14),
+        ExpiresOn = new DateOnly(2027, 12, 31),
+        Batch = " B-TEST-1 ",
+        QuantityGrams = 100m,
+        PieceCount = 3,
+    };
+
     private static FakeSampleService CreateService() =>
         new(new FakeSampleService.Store(), new StubUser(), new StubClock(), NullLogger<FakeSampleService>.Instance);
 

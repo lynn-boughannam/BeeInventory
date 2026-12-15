@@ -68,7 +68,10 @@ public sealed record SampleDetailsDto
     /// <summary>Something has happened to the sample, so it can't be deleted permanently (sample rule 7).</summary>
     public bool HasHistory => Transactions.Count > 0;
 
+    /// <summary>Kept when more is received; the latest delivery is shown separately (D3, proposed).</summary>
     public DateOnly? FirstReceivedOn => Pieces.Count == 0 ? null : Pieces.Min(p => p.ReceivedOn);
+
+    public DateOnly? LastReceivedOn => Pieces.Count == 0 ? null : Pieces.Max(p => p.ReceivedOn);
 
     /// <summary>The earliest expiry of the pieces still in stock or checked out.</summary>
     public DateOnly? ExpiresOn => Pieces.Where(p => p.State is PieceState.InStock or PieceState.CheckedOut)

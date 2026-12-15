@@ -133,6 +133,62 @@ internal sealed class FakeSampleService(
         return Task.FromResult(result);
     }
 
+    public Task<Result> ReceiveAsync(ReceiveDeliveryCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+
+        var result = store.Write(all =>
+        {
+            var index = all.FindIndex(s => s.Id == command.SampleId);
+            if (index < 0)
+            {
+                return Result.Failure(NotFound());
+            }
+
+            var current = all[index];
+            if (current.Status == SampleStatus.Discarded)
+            {
+                return Result.Failure(IsDiscarded(current));
+            }
+
+            if (!current.RowVersion.AsSpan().SequenceEqual(command.RowVersion))
+            {
+                return Result.Failure(Error.Conflict(
+                    "Samples.Changed",
+                    "Someone else changed this sample after you opened the form. Reload the page to see their change, then receive again."));
+            }
+
+            if (CheckDelivery(command) is { } error)
+            {
+                return Result.Failure(error);
+            }
+
+            var place = current.ShelfLocation;
+            if (place is null)
+            {
+                var shelved = Shelve(command.ShelfLocation, all);
+                if (shelved.IsFailure)
+                {
+                    return Result.Failure(shelved.Errors);
+                }
+
+                place = shelved.Value;
+            }
+
+            all[index] = WithDelivery(current, command, place, all);
+            return Result.Success();
+        });
+
+        if (result.IsSuccess)
+        {
+            logger.LogInformation(
+                "Delivery of {Grams} g in {Pieces} pieces received for sample {SampleId} by {UserId}",
+                command.QuantityGrams, command.PieceCount, command.SampleId, currentUser.UserId);
+        }
+
+        return Task.FromResult(result);
+    }
+
     public Task<Result> DiscardAsync(int id, string reason, CancellationToken ct)
     {
         var trimmed = reason?.Trim() ?? string.Empty;
@@ -254,6 +310,125 @@ internal sealed class FakeSampleService(
     private static Error IsDiscarded(SampleDetailsDto sample) => Error.Conflict(
         "Samples.Discarded",
         $"{sample.Code} is discarded, so it can't be changed. Restore it to the library first.");
+
+    /// <summary>Receiving rules 1, 2 and 7, and the dates.</summary>
+    private static Error? CheckDelivery(ReceiveDeliveryCommand d)
+    {
+        if (string.IsNullOrWhiteSpace(d.Batch))
+        {
+            return Error.Validation("Samples.BatchRequired", "Enter the batch or lot.", nameof(d.Batch));
+        }
+
+        if (d.ExpiresOn <= d.ReceivedOn)
+        {
+            return Error.Validation("Samples.ExpiryBeforeReception", "Expiry must be after the reception date.", nameof(d.ExpiresOn));
+        }
+
+        if (!DeliverySplit.IsValidQuantity(d.QuantityGrams))
+        {
+            return Error.Validation(
+                "Samples.Quantity", "Enter a quantity above 0 g, to 0.01 g at most.", nameof(d.QuantityGrams));
+        }
+
+        if (d.PieceCount is < 1 or > DeliverySplit.MaxPieces)
+        {
+            return Error.Validation(
+                "Samples.PieceCount", $"Enter 1 to {DeliverySplit.MaxPieces} pieces.", nameof(d.PieceCount));
+        }
+
+        if (d.PieceWeights.Count == 0)
+        {
+            return d.QuantityGrams / d.PieceCount < DeliverySplit.Step
+                ? Error.Validation("Samples.PieceTooSmall", "Each piece must weigh at least 0.01 g. Use fewer pieces.", nameof(d.PieceCount))
+                : null;
+        }
+
+        if (d.PieceWeights.Count != d.PieceCount)
+        {
+            return Error.Validation(
+                "Samples.WeightCount",
+                $"Enter one weight per piece: {d.PieceCount} pieces, {d.PieceWeights.Count} weights.",
+                "PieceWeights");
+        }
+
+        if (d.PieceWeights.Any(w => !DeliverySplit.IsValidQuantity(w)))
+        {
+            return Error.Validation("Samples.PieceWeight", "Each piece weight must be above 0 g, to 0.01 g at most.", "PieceWeights");
+        }
+
+        var sum = d.PieceWeights.Sum();
+        return DeliverySplit.AddsUpTo(d.QuantityGrams, d.PieceWeights)
+            ? null
+            : Error.Validation(
+                "Samples.WeightsDontAddUp",
+                string.Create(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    $"The piece weights add up to {sum:N2} g, not {d.QuantityGrams:N2} g. Correct a weight or the quantity."),
+                "PieceWeights");
+    }
+
+    /// <summary>
+    /// The place for a sample's first delivery (location rule 2). Discarded samples don't occupy a cell.
+    /// </summary>
+    private static Result<string> Shelve(string? location, List<SampleDetailsDto> all)
+    {
+        if (string.IsNullOrWhiteSpace(location))
+        {
+            return Result<string>.Failure(Error.Validation(
+                "Samples.ShelfRequired", "Enter where the sample goes, for example G3 or G3-2.", "ShelfLocation"));
+        }
+
+        if (!ShelfAddress.TryParse(location, out var wanted))
+        {
+            return Result<string>.Failure(Error.Validation(
+                "Samples.ShelfFormat", "Enter a letter A–J and a level 1–5, with an optional sublevel 1–5: G3 or G3-2.", "ShelfLocation"));
+        }
+
+        var occupied = all
+            .Where(s => s.Status == SampleStatus.Active && s.ShelfLocation is not null)
+            .Select(s => ShelfAddress.TryParse(s.ShelfLocation, out var a) ? a : (ShelfAddress?)null)
+            .OfType<ShelfAddress>();
+        return wanted.PlaceAmong(occupied) is { } place
+            ? Result<string>.Success(place.ToString())
+            : Result<string>.Failure(Error.Validation(
+                "Samples.ShelfTaken",
+                wanted.Sublevel is null
+                    ? $"{wanted} is full: it already holds 6 samples. Choose another cell."
+                    : $"{wanted} is taken. Enter just the cell ({wanted.Cell}) to get the next free sublevel.",
+                "ShelfLocation"));
+    }
+
+    /// <summary>The sample with the new pieces (numbered on from the last one), a history entry and, if new, its place.</summary>
+    private SampleDetailsDto WithDelivery(SampleDetailsDto current, ReceiveDeliveryCommand d, string place, List<SampleDetailsDto> all)
+    {
+        var serial = string.Create(
+            System.Globalization.CultureInfo.InvariantCulture,
+            $"SN-{d.ReceivedOn:yy}-{all.SelectMany(s => s.Pieces).Select(p => SerialNumber(p.SerialNumber)).DefaultIfEmpty(0).Max() + 1:0000}");
+        var weights = d.PieceWeights.Count == 0 ? DeliverySplit.Equal(d.QuantityGrams, d.PieceCount) : d.PieceWeights;
+        var firstNumber = current.Pieces.Count == 0 ? 1 : current.Pieces.Max(p => p.Number) + 1;
+        var batch = d.Batch.Trim();
+        var pieces = weights.Select((grams, i) => new SamplePieceDto(
+            firstNumber + i, serial, batch, d.ReceivedOn, d.ExpiresOn, grams, grams, PieceState.InStock, null));
+
+        var received = new SampleTransactionDto(
+            d.ReceivedOn, "Received", d.QuantityGrams, $"{d.PieceCount} {(d.PieceCount == 1 ? "piece" : "pieces")}, serial {serial}, batch {batch}", UserName);
+        IReadOnlyList<SampleLocationDto> locations = current.ShelfLocation is null
+            ? [new SampleLocationDto(d.ReceivedOn, place, UserName, "Shelved on receipt"), .. current.Locations]
+            : current.Locations;
+
+        return current with
+        {
+            Pieces = [.. current.Pieces, .. pieces],
+            Transactions = [received, .. current.Transactions],
+            Locations = locations,
+            ShelfLocation = place,
+            Audit = current.Audit with { ModifiedBy = UserName, ModifiedAtUtc = clock.UtcNow },
+            RowVersion = store.NextVersion(),
+        };
+    }
+
+    private static int SerialNumber(string serial) =>
+        int.TryParse(serial.AsSpan(serial.LastIndexOf('-') + 1), System.Globalization.CultureInfo.InvariantCulture, out var n) ? n : 0;
 
     /// <summary>Sample rules 2 and 3, and the INCI composition: what the form can't check on its own.</summary>
     private static Error? CheckFields(SampleFields fields)

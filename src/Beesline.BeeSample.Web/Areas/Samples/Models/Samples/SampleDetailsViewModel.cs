@@ -45,6 +45,9 @@ public sealed class SampleDetailsViewModel
 
     public required string Received { get; init; }
 
+    /// <summary>The latest delivery; the first reception date is kept (D3, proposed).</summary>
+    public required string LastReceived { get; init; }
+
     public required string Expires { get; init; }
 
     /// <summary>"68.40 g across 3 pieces in stock or checked out."</summary>
@@ -63,6 +66,9 @@ public sealed class SampleDetailsViewModel
 
     /// <summary>The user may edit, discard and restore (computed by the controller).</summary>
     public bool CanManage { get; init; }
+
+    /// <summary>The user may receive a delivery: an active sample and the Manage permission.</summary>
+    public bool CanReceive { get; init; }
 
     /// <summary>Nothing has happened to the sample, so it can be deleted permanently (sample rule 7).</summary>
     public bool CanDelete { get; init; }
