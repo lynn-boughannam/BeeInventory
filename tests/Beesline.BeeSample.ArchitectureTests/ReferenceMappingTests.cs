@@ -1,5 +1,6 @@
 using Beesline.BeeSample.Ingredients;
 using Beesline.BeeSample.MasterData;
+using Beesline.BeeSample.Samples;
 using Beesline.BeeSample.SharedKernel.Persistence;
 using NetArchTest.Rules;
 
@@ -11,13 +12,18 @@ namespace Beesline.BeeSample.ArchitectureTests;
 /// </summary>
 public sealed class ReferenceMappingTests
 {
-    public static TheoryData<string> Modules => new(["Ingredients", "MasterData"]);
+    public static TheoryData<string> Modules => new(["Ingredients", "MasterData", "Samples"]);
 
     [Theory]
     [MemberData(nameof(Modules))]
     public void RefClasses_OfModule_AreMarkedReadOnly(string module)
     {
-        var assembly = module == "Ingredients" ? typeof(IngredientsModule).Assembly : typeof(MasterDataModule).Assembly;
+        var assembly = module switch
+        {
+            "Ingredients" => typeof(IngredientsModule).Assembly,
+            "Samples" => typeof(SamplesModule).Assembly,
+            _ => typeof(MasterDataModule).Assembly,
+        };
 
         var result = Types.InAssembly(assembly)
             .That().HaveNameEndingWith("Ref")

@@ -1,0 +1,40 @@
+@model ListEntryIndexViewModel
+@{
+  var noun = Model.List.Title().ToLowerInvariant();
+}
+<bee-grid result="Model.Items" query="Model.Query" default-sort="@ListEntryListQuery.SortByName" noun="@noun"
+          empty-text="@($"No {noun} match. Clear the search or filters to see them all.")">
+  <bee-column title="Name" sort="@ListEntryListQuery.SortByName" />
+  <bee-column title="" />
+  <bee-rows>
+    @foreach (var row in Model.Items.Items)
+    {
+      <tr>
+        <td>
+          @row.Name
+          @if (!row.IsActive)
+          {
+            <status-badge status="Inactive" />
+          }
+        </td>
+        <td class="text-end">
+          <a asp-action="Edit" asp-route-id="@row.Id" asp-route-list="@Model.List">Rename</a>
+          @if (row.IsActive)
+          {
+            <confirm-button url="@Url.Action("Deactivate", new { id = row.Id, list = Model.List })"
+                            confirm-title="@($"Deactivate {row.Name}?")"
+                            confirm-message="It stays on the records that already use it, but can't be picked for new ones. You can reactivate it later."
+                            confirm-text="Deactivate">Deactivate</confirm-button>
+          }
+          else
+          {
+            <confirm-button url="@Url.Action("Reactivate", new { id = row.Id, list = Model.List })" danger="false"
+                            confirm-title="@($"Reactivate {row.Name}?")"
+                            confirm-message="It can be picked for new records again."
+                            confirm-text="Reactivate">Reactivate</confirm-button>
+          }
+        </td>
+      </tr>
+    }
+  </bee-rows>
+</bee-grid>

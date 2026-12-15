@@ -26,3 +26,11 @@ internal abstract class ListEntryConfiguration<T>(string table) : IEntityTypeCon
 internal sealed class ChemicalFamilyConfiguration() : ListEntryConfiguration<ChemicalFamily>("ChemicalFamilies");
 
 internal sealed class RegulatoryFunctionConfiguration() : ListEntryConfiguration<RegulatoryFunction>("RegulatoryFunctions");
+
+internal sealed class SupplierConfiguration() : ListEntryConfiguration<Supplier>("Suppliers");
+
+internal sealed class FunctionConfiguration() : ListEntryConfiguration<Function>("Functions");
+
+internal sealed class PhysicalFormConfiguration() : ListEntryConfiguration<PhysicalForm>("PhysicalForms");
+
+internal sealed class ProjectConfiguration() : ListEntryConfiguration<Project>("Projects");

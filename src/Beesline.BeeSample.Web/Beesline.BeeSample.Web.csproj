@@ -24,6 +24,8 @@
     <ProjectReference Include="..\Modules\MasterData\Beesline.BeeSample.MasterData.Contracts\Beesline.BeeSample.MasterData.Contracts.csproj" />
     <ProjectReference Include="..\Modules\Ingredients\Beesline.BeeSample.Ingredients\Beesline.BeeSample.Ingredients.csproj" />
     <ProjectReference Include="..\Modules\Ingredients\Beesline.BeeSample.Ingredients.Contracts\Beesline.BeeSample.Ingredients.Contracts.csproj" />
+    <ProjectReference Include="..\Modules\Samples\Beesline.BeeSample.Samples\Beesline.BeeSample.Samples.csproj" />
+    <ProjectReference Include="..\Modules\Samples\Beesline.BeeSample.Samples.Contracts\Beesline.BeeSample.Samples.Contracts.csproj" />
   </ItemGroup>
 
 </Project>

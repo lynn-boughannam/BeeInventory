@@ -1,0 +1,33 @@
+@model SampleFormViewModel
+@{
+  var cancelUrl = Model.Id is null ? Url.Action("Index") : Url.Action("Details", new { id = Model.Id });
+}
+<form method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" class="bee-form">
+  <input type="hidden" asp-for="RowVersion" />
+  <input type="hidden" asp-for="Code" />
+
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+  <form-section title="Identification">
+    <bee-field asp-for="RmName" />
+    <bee-field asp-for="Category" option-label="Choose a category" />
+    <bee-field asp-for="Orientation" option-label="Not a fragrance" />
+    <bee-field asp-for="Source" option-label="Choose the source" />
+    <bee-field asp-for="SupplierId" asp-items="Model.Suppliers" option-label="Choose a supplier" />
+    <bee-field asp-for="FunctionId" asp-items="Model.Functions" option-label="Choose a function" />
+    <bee-field asp-for="PhysicalFormId" asp-items="Model.PhysicalForms" option-label="Choose a physical form" />
+    <bee-field asp-for="ProjectId" asp-items="Model.Projects" option-label="Choose a project" />
+  </form-section>
+
+  <form-section title="Safety and documents">
+    <bee-field asp-for="HazardClass" option-label="Choose the hazard class" />
+    <bee-field asp-for="DocumentsAvailable" asp-items="SampleFormViewModel.YesNo" option-label="Choose yes or no" />
+    <bee-field asp-for="NetWeightGrams" />
+  </form-section>
+
+  <form-section title="INCI composition">
+    <bee-field asp-for="IngredientIds" asp-items="Model.Ingredients" />
+  </form-section>
+
+  <form-actions cancel-url="@cancelUrl" />
+</form>

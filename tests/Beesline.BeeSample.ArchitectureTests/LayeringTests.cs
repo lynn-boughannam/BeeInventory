@@ -1,6 +1,7 @@
 using System.Reflection;
 using Beesline.BeeSample.Ingredients;
 using Beesline.BeeSample.MasterData;
+using Beesline.BeeSample.Samples;
 using Beesline.BeeSample.SharedKernel.Domain;
 using Beesline.BeeSample.Web.Controllers;
 using NetArchTest.Rules;
@@ -19,6 +20,7 @@ public class LayeringTests
     {
         ["Ingredients"] = typeof(IngredientsModule).Assembly,
         ["MasterData"] = typeof(MasterDataModule).Assembly,
+        ["Samples"] = typeof(SamplesModule).Assembly,
     };
 
     public static TheoryData<string> Modules => new(_modules.Keys);

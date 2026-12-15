@@ -1,0 +1,157 @@
+using Beesline.BeeSample.Samples;
+using Beesline.BeeSample.Samples.Application.Samples;
+using Beesline.BeeSample.SharedKernel.Results;
+using Beesline.BeeSample.Web.Areas.Samples.Models.Samples;
+using Beesline.BeeSample.Web.Infrastructure;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Beesline.BeeSample.Web.Areas.Samples.Controllers;
+
+/// <summary>
+/// The Sample Library (FEATURE_STANDARD §3): bind, call the service, map, show or redirect. Nothing else.
+/// Samples are discarded and restored; only a sample with no history can be deleted (sample rules 4 and 7).
+/// </summary>
+[Area(SamplesMenu.Area)]
+[Authorize(Policy = SamplesPolicies.View)]
+public sealed class SamplesController(ISampleService samples, IAuthorizationService authorization) : Controller
+{
+    [HttpGet]
+    public async Task<IActionResult> Index(SampleListQuery query, CancellationToken ct) =>
+        View(SampleIndexViewModel.From(query, await samples.ListAsync(query, ct)));
+
+    [HttpGet]
+    public async Task<IActionResult> Grid(SampleListQuery query, CancellationToken ct) =>
+        PartialView("_Grid", SampleIndexViewModel.From(query, await samples.ListAsync(query, ct)));
+
+    [HttpGet]
+    public async Task<IActionResult> Details(int id, CancellationToken ct)
+    {
+        var result = await samples.GetAsync(id, ct);
+        return result.IsSuccess ? await ShowDetailsAsync(result.Value) : NotFound();
+    }
+
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Create(CancellationToken ct) =>
+        View(new SampleFormViewModel().WithLookups(await samples.GetLookupsAsync(ct)));
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Create(SampleFormViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        if (ModelState.IsValid)
+        {
+            var result = await samples.CreateAsync(model.ToCreateCommand(), ct);
+            if (result.IsSuccess)
+            {
+                TempData.Success($"{model.RmName} added to the Sample Library.");
+                return RedirectToAction(nameof(Details), new { id = result.Value });
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        return View(model.WithLookups(await samples.GetLookupsAsync(ct)));
+    }
+
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Edit(int id, CancellationToken ct)
+    {
+        var result = await samples.GetAsync(id, ct);
+        return result.IsSuccess
+            ? View(result.Value.ToFormViewModel().WithLookups(await samples.GetLookupsAsync(ct)))
+            : NotFound();
+    }
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Edit(int id, SampleFormViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        if (ModelState.IsValid)
+        {
+            var result = await samples.UpdateAsync(model.ToUpdateCommand(id), ct);
+            if (result.IsSuccess)
+            {
+                TempData.Success($"Changes to {model.RmName} saved.");
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            if (IsNotFound(result))
+            {
+                return NotFound();
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        model.Id = id;
+        return View(model.WithLookups(await samples.GetLookupsAsync(ct)));
+    }
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Discard(int id, string? reason, CancellationToken ct) =>
+        await AfterActionAsync(id, await samples.DiscardAsync(id, reason ?? string.Empty, ct), "discarded. It keeps all its history and can be restored.", ct);
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Restore(int id, CancellationToken ct) =>
+        await AfterActionAsync(id, await samples.RestoreAsync(id, ct), "restored to the library.", ct);
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Delete(int id, CancellationToken ct)
+    {
+        var sample = await samples.GetAsync(id, ct);
+        if (sample.IsFailure)
+        {
+            return NotFound();
+        }
+
+        var result = await samples.DeleteAsync(id, ct);
+        if (result.IsSuccess)
+        {
+            TempData.Success($"{sample.Value.Code} deleted permanently.");
+            return RedirectToAction(nameof(Index));
+        }
+
+        ModelState.AddResult(result);
+        return await ShowDetailsAsync(sample.Value);
+    }
+
+    /// <summary>Success: back to Details with a toast. Failure: Details again, with the reason at the top.</summary>
+    private async Task<IActionResult> AfterActionAsync(int id, Result result, string outcome, CancellationToken ct)
+    {
+        if (IsNotFound(result))
+        {
+            return NotFound();
+        }
+
+        var sample = await samples.GetAsync(id, ct);
+        if (sample.IsFailure)
+        {
+            return NotFound();
+        }
+
+        if (result.IsSuccess)
+        {
+            TempData.Success($"{sample.Value.Code} {outcome}");
+            return RedirectToAction(nameof(Details), new { id });
+        }
+
+        ModelState.AddResult(result);
+        return await ShowDetailsAsync(sample.Value);
+    }
+
+    private async Task<IActionResult> ShowDetailsAsync(SampleDetailsDto sample)
+    {
+        var canManage = (await authorization.AuthorizeAsync(User, SamplesPolicies.Manage)).Succeeded;
+        return View(nameof(Details), sample.ToDetailsViewModel(canManage));
+    }
+
+    private static bool IsNotFound(Result result) => result.Errors.Any(e => e.Type == ErrorType.NotFound);
+}

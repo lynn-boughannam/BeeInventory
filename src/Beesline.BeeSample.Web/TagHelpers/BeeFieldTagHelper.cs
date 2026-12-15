@@ -29,7 +29,7 @@ public sealed class BeeFieldTagHelper(IHtmlGenerator generator) : TagHelper
     [HtmlAttributeName("asp-for")]
     public ModelExpression For { get; set; } = null!;
 
-    /// <summary>Options for a select. Enums get their options automatically.</summary>
+    /// <summary>Options for a select. Enums get their options automatically; a list property gets a multi-select.</summary>
     [HtmlAttributeName("asp-items")]
     public IEnumerable<SelectListItem>? Items { get; set; }
 
@@ -82,10 +82,17 @@ public sealed class BeeFieldTagHelper(IHtmlGenerator generator) : TagHelper
             attributes["placeholder"] = Placeholder;
         }
 
+        // A list property (for example IngredientIds) picks several options.
+        var multiple = kind == FieldKind.Select && metadata.IsEnumerableType && type != typeof(string);
+        if (multiple)
+        {
+            attributes["size"] = 8;
+        }
+
         var input = kind switch
         {
             FieldKind.Select => generator.GenerateSelect(
-                ViewContext, explorer, OptionLabel ?? "Choose…", expression, items, allowMultiple: false, attributes),
+                ViewContext, explorer, multiple ? null : OptionLabel ?? "Choose…", expression, items, allowMultiple: multiple, attributes),
             FieldKind.TextArea => generator.GenerateTextArea(ViewContext, explorer, expression, Rows, 0, attributes),
             FieldKind.CheckBox => generator.GenerateCheckBox(ViewContext, explorer, expression, isChecked: null, attributes),
             _ => GenerateTextBox(explorer, metadata, expression, type, attributes),

@@ -1,0 +1,143 @@
+@model SampleDetailsViewModel
+<page-header title="@Model.RmName" record="@Model.Code" subtitle="@Model.Code">
+  @if (Model.CanManage)
+  {
+    @if (!Model.IsDiscarded)
+    {
+      <page-action asp-action="Edit" asp-route-id="@Model.Id" primary="true">Edit sample</page-action>
+      <confirm-button url="@Url.Action("Discard", new { id = Model.Id })"
+                      confirm-title="@($"Discard {Model.Code}?")"
+                      confirm-message="It leaves the library but keeps all its history. Pieces still out with a formulator must be returned first. You can restore it later."
+                      confirm-text="Discard sample"
+                      reason-label="Reason for discarding"
+                      reason-help="Up to 500 characters, for example past expiry.">Discard</confirm-button>
+    }
+    else
+    {
+      <confirm-button url="@Url.Action("Restore", new { id = Model.Id })" danger="false"
+                      confirm-title="@($"Restore {Model.Code}?")"
+                      confirm-message="It returns to the library and can be edited, received and issued again."
+                      confirm-text="Restore to library">Restore</confirm-button>
+    }
+    @if (Model.CanDelete)
+    {
+      <confirm-button url="@Url.Action("Delete", new { id = Model.Id })"
+                      confirm-title="@($"Delete {Model.Code} permanently?")"
+                      confirm-message="Nothing has happened to this sample yet, so it can be deleted. This can't be undone."
+                      confirm-text="Delete permanently">Delete</confirm-button>
+    }
+  }
+</page-header>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+@if (Model.IsDiscarded)
+{
+  <div class="d-flex flex-wrap gap-2">
+    <status-badge status="@Model.DiscardNote" tone="Danger" />
+  </div>
+}
+
+<section class="card" id="sample"><div class="card-body">
+  <detail-tabs anchor="sample">
+    <detail-tab title="Details">
+      <dl class="bee-dl cols-3">
+        <detail-item label="Type" value="@Model.Type" />
+        <detail-item label="Category" value="@Model.Category" />
+        <detail-item label="Fragrance orientation" value="@Model.Orientation" />
+        <detail-item label="Source" value="@Model.Source" />
+        <detail-item label="Supplier" value="@Model.Supplier" />
+        <detail-item label="Function" value="@Model.Function" />
+        <detail-item label="Physical form" value="@Model.PhysicalForm" />
+        <detail-item label="Project" value="@Model.Project" />
+        <detail-item label="Hazard class" value="@Model.HazardClass" />
+        <detail-item label="Documents available" value="@Model.DocumentsAvailable" />
+        <detail-item label="Net weight" value="@Model.NetWeight" />
+        <detail-item label="Shelf location" value="@Model.ShelfLocation" />
+        <detail-item label="First received" value="@Model.Received" />
+        <detail-item label="Expires" value="@Model.Expires" />
+      </dl>
+    </detail-tab>
+    <detail-tab title="@($"INCI ingredients ({Model.Ingredients.Count})")" key="ingredients">
+      <dl class="bee-dl">
+        <detail-item label="Ingredients">
+          @foreach (var ingredient in Model.Ingredients)
+          {
+            <div><record-link type="@IngredientsMenu.IngredientRecordType" id="ingredient.Id" text="@ingredient.Code" /> · @ingredient.InciName</div>
+          }
+        </detail-item>
+      </dl>
+    </detail-tab>
+    <detail-tab title="@($"Stock by piece ({Model.Pieces.TotalCount})")" key="stock">
+      <p class="bee-caption">@Model.StockSummary</p>
+      <bee-grid result="Model.Pieces" id="pieces" noun="pieces" empty-text="No pieces yet.">
+        <bee-column title="Piece" />
+        <bee-column title="Serial number" />
+        <bee-column title="Batch" />
+        <bee-column title="Received" />
+        <bee-column title="Expires" />
+        <bee-column title="Received (g)" numeric="true" />
+        <bee-column title="Remaining (g)" numeric="true" />
+        <bee-column title="State" />
+        <bee-column title="With" />
+        <bee-rows>
+          @foreach (var piece in Model.Pieces.Items)
+          {
+            <tr>
+              <td>@piece.Number</td>
+              <td>@piece.SerialNumber</td>
+              <td>@piece.Batch</td>
+              <td>@piece.Received</td>
+              <td>@piece.Expires</td>
+              <td class="bee-num">@piece.ReceivedGrams</td>
+              <td class="bee-num">@piece.RemainingGrams</td>
+              <td><status-badge status="@piece.State" tone="@piece.Tone" /></td>
+              <td>@piece.HeldBy</td>
+            </tr>
+          }
+        </bee-rows>
+      </bee-grid>
+    </detail-tab>
+    <detail-tab title="@($"Transactions ({Model.Transactions.TotalCount})")" key="transactions">
+      <bee-grid result="Model.Transactions" id="transactions" noun="transactions" empty-text="Nothing has happened to this sample yet.">
+        <bee-column title="Date" />
+        <bee-column title="What" />
+        <bee-column title="Quantity (g)" numeric="true" />
+        <bee-column title="Details" />
+        <bee-column title="Logged by" />
+        <bee-rows>
+          @foreach (var transaction in Model.Transactions.Items)
+          {
+            <tr>
+              <td>@transaction.On</td>
+              <td>@transaction.Kind</td>
+              <td class="bee-num">@transaction.Grams</td>
+              <td>@transaction.Description</td>
+              <td>@transaction.LoggedBy</td>
+            </tr>
+          }
+        </bee-rows>
+      </bee-grid>
+    </detail-tab>
+    <detail-tab title="Locations" key="locations">
+      <bee-grid result="Model.Locations" id="locations" noun="locations" empty-text="Not shelved yet.">
+        <bee-column title="Since" />
+        <bee-column title="Location" />
+        <bee-column title="Moved by" />
+        <bee-column title="Note" />
+        <bee-rows>
+          @foreach (var location in Model.Locations.Items)
+          {
+            <tr>
+              <td>@location.Since</td>
+              <td>@location.Location</td>
+              <td>@location.MovedBy</td>
+              <td>@location.Note</td>
+            </tr>
+          }
+        </bee-rows>
+      </bee-grid>
+    </detail-tab>
+  </detail-tabs>
+  <audit-footer model="Model.Audit" />
+</div></section>

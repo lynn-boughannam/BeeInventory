@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Internal project of the Samples module: Domain/, Application/, Infrastructure/ (FEATURE_STANDARD §2). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\Beesline.BeeSample.SharedKernel\Beesline.BeeSample.SharedKernel.csproj" />
+    <ProjectReference Include="..\Beesline.BeeSample.Samples.Contracts\Beesline.BeeSample.Samples.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Beesline.BeeSample.Samples.Tests" />
+  </ItemGroup>
+
+</Project>
