@@ -98,27 +98,31 @@ Then build, test, push. Two minutes of work, no data risk.
 ### Prepare (once per release)
 1. Ensure `main` is green; agree what's in the release.
 2. Tag it: `git tag v1.3.0 && git push origin v1.3.0` → create a GitHub Release with short notes.
-3. From a **clean checkout of the tag** (never your working copy):
-   ```bash
-   dotnet publish src/Beesline.BeeSample.Web -c Release -o out/v1.3.0
+3. Build the package from a **clean checkout of the tag** (never your working copy). The script does it for you:
+   ```powershell
+   ./tools/New-ReleasePackage.ps1 -Tag v1.3.0 -VerifySql
    ```
-4. Generate one idempotent SQL script per module, **master data modules first**:
-   ```bash
-   dotnet ef migrations script --idempotent --context MasterDataDbContext  -o out/v1.3.0/sql/01_masterdata.sql
-   dotnet ef migrations script --idempotent --context IngredientsDbContext       -o out/v1.3.0/sql/02_ingredients.sql
-   dotnet ef migrations script --idempotent --context SamplesDbContext -o out/v1.3.0/sql/03_samples.sql
-   ...
-   ```
-   (Later, GitHub Actions can produce this package automatically on tag; the deploy itself stays manual.)
-5. Zip `out/v1.3.0` and attach it to the GitHub Release. **This exact package** goes to every environment.
+   It refuses a tag that isn't on `main`. `-VerifySql` also runs the SQL scripts twice on a throwaway LocalDB
+   database on your machine, to prove they apply and are idempotent. It never connects to a shared database.
+   To try the script without a release, use a local tag and `-Rehearsal` (the package is marked "never publish").
+
+   What it does, for reference:
+   - `dotnet publish src/Beesline.BeeSample.Web -c Release -p:Version=1.3.0 -o out/v1.3.0/app` (the footer shows the version)
+   - one idempotent SQL script per module, **master data modules first**, into `out/v1.3.0/sql/`:
+     `01_masterdata.sql`, `02_ingredients.sql`, then each new module in turn (added to the script's module list
+     and to `EF_CONTEXTS` in `ci.yml` together)
+   - `out/v1.3.0/RELEASE.txt` with the commit, the script order and what not to overwrite on the server
+   - `out/BeeSample-v1.3.0.zip`
+4. (Later, GitHub Actions can produce this package automatically on tag; the deploy itself stays manual.)
+5. Attach the zip to the GitHub Release. **This exact package** goes to every environment.
 
 ### Publish (per environment: Dev → Staging → Live)
 1. **Live/Staging:** announce downtime window.
 2. **Back up the database** (Live: confirm with DBA).
 3. Back up the current site folder (`beesample` → `beesample_backup_v1.2.0`).
 4. Drop `app_offline.htm` into the site folder (stops the app cleanly, shows maintenance page).
-5. Run the SQL scripts **in order** with the deploy login (`beesample_deploy_<env>`). Stop on any error.
-6. Copy the new files over the site. **Do not overwrite** environment config (`appsettings.{Environment}.json`, web.config environment variables, connection strings).
+5. Run the SQL scripts from `sql/` **in order** with the deploy login (`beesample_deploy_<env>`). Stop on any error. With `sqlcmd`, pass `-I -b`.
+6. Copy the files from `app/` over the site. **Do not overwrite** environment config (`appsettings.{Environment}.json`, web.config environment variables, connection strings).
 7. Remove `app_offline.htm`.
 8. Smoke test: `/health` is healthy, log in, open 2–3 key screens, check the version number in the footer.
 9. Record it in the release log (version, environment, date, who, result).

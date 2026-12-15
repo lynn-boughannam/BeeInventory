@@ -81,7 +81,7 @@ jobs:
           if-no-files-found: ignore
 
       # Fails if a model change has no migration. Add each module's DbContext here as it gets one,
-      # as "<Context>|<project path>", e.g. "IngredientsDbContext|src/Modules/Ingredients/...csproj".
+      # as "<Context>|<project path>", and to the module list in tools/New-ReleasePackage.ps1 (master data first).
       - name: Check for missing migrations
         env:
           # dotnet ef starts the app to read the model; Development needs no Entra IDs or secrets.
