@@ -6,6 +6,7 @@ using Beesline.BeeSample.SharedKernel;
 using Beesline.BeeSample.SharedKernel.Navigation;
 using Beesline.BeeSample.SharedKernel.Security;
 using Beesline.BeeSample.Web.Areas.Ingredients;
+using Beesline.BeeSample.Web.Areas.MasterData;
 using Beesline.BeeSample.Web.Infrastructure;
 using Beesline.BeeSample.Web.Infrastructure.Navigation;
 using Microsoft.AspNetCore.Authentication.Cookies;
@@ -93,6 +94,7 @@ try
     builder.Services.AddScoped<NavigationService>();
     builder.Services.AddSingleton<INavigationContributor, CoreNavigation>();
     builder.Services.AddSingleton<INavigationContributor, IngredientsMenu>();
+    builder.Services.AddSingleton<INavigationContributor, MasterDataMenu>();
     if (builder.Environment.IsDevelopment())
     {
         builder.Services.AddSingleton<INavigationContributor, DevNavigation>();

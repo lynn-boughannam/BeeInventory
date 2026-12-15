@@ -1,0 +1,3 @@
+@model ListEntryFormViewModel
+<page-header title="@($"Rename {Model.List.Entry()}")" record="@Model.Name" subtitle="Every record that uses it shows the new name." />
+<partial name="_Form" model="Model" />

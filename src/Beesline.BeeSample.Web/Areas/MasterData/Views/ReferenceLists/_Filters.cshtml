@@ -1,0 +1,5 @@
+@model ListEntryListQuery
+<filter-bar target="#reference-list" search-placeholder="Search by name">
+  <bee-field asp-for="List" asp-items="ListEntryIndexViewModel.ListOptions" option-label="@ReferenceListNames.Default.Title()" />
+  <bee-field asp-for="Status" option-label="Active" />
+</filter-bar>

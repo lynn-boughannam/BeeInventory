@@ -40,6 +40,10 @@ public sealed class MasterDataDatabaseTests : IAsyncLifetime
 
         tables.ShouldContain("masterdata.ChemicalFamilies");
         tables.ShouldContain("masterdata.RegulatoryFunctions");
+        tables.ShouldContain("masterdata.Suppliers");
+        tables.ShouldContain("masterdata.Functions");
+        tables.ShouldContain("masterdata.PhysicalForms");
+        tables.ShouldContain("masterdata.Projects");
         tables.ShouldContain("masterdata.__EFMigrationsHistory");
     }
 
@@ -80,6 +84,22 @@ public sealed class MasterDataDatabaseTests : IAsyncLifetime
         first.ShouldContain("added 10 chemical families");
         second.ShouldContain("nothing added");
         (await db.ChemicalFamilies.CountAsync(Ct)).ShouldBe(10);
+        (await db.Suppliers.CountAsync(Ct)).ShouldBe(MasterDataSampleData.Suppliers.Count);
+    }
+
+    [Fact]
+    public async Task SampleData_OnlySomeListsFilled_FillsTheEmptyListsOnly()
+    {
+        await using var db = CreateContext();
+        db.ChemicalFamilies.Add(new ChemicalFamily("Invented family"));
+        await db.SaveChangesAsync(Ct);
+
+        var result = await new MasterDataSampleData(db).AddAsync(Ct);
+
+        result.ShouldNotContain("chemical families");
+        result.ShouldContain("projects");
+        (await db.ChemicalFamilies.CountAsync(Ct)).ShouldBe(1);
+        (await db.Projects.CountAsync(Ct)).ShouldBe(MasterDataSampleData.Projects.Count);
     }
 
     private MasterDataDbContext CreateContext() => new(new DbContextOptionsBuilder<MasterDataDbContext>()

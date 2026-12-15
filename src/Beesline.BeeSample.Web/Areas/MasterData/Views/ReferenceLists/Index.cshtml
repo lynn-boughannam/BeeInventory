@@ -1,0 +1,15 @@
+@model ListEntryIndexViewModel
+@*
+  The list filter changes the header too ("Add chemical family"), so the filter bar reloads this whole block,
+  not only the grid. htmx keeps the focus in the search box across the swap.
+*@
+<div id="reference-list">
+  <page-header title="Reference Lists" subtitle="@($"{Model.List.Title()}: the values records pick from. Renaming an entry updates every record that uses it; entries are deactivated, never deleted.")">
+    <page-action asp-action="Create" asp-route-list="@Model.List" primary="true">@($"Add {Model.List.Entry()}")</page-action>
+  </page-header>
+
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+  <partial name="_Filters" model="Model.Query" />
+  <partial name="_Grid" model="Model" />
+</div>

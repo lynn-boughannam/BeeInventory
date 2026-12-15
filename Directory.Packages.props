@@ -36,6 +36,8 @@
 
   <!-- Module plumbing -->
   <ItemGroup>
+    <!-- Command validators (FEATURE_STANDARD §2). Approved 15-Dec-2026. -->
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
   </ItemGroup>
 
