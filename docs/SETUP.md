@@ -53,6 +53,17 @@ dotnet user-secrets set "ConnectionStrings:BeeSample" "Server=(localdb)\MSSQLLoc
 The integration tests read the same secret, and refuse to run against anything other than LocalDB
 or a SQL Server on `localhost`.
 
+Then create the tables. Each module has its own migrations; run master data first, and run the
+commands again whenever you pull someone else's migration:
+
+```powershell
+dotnet ef database update --context MasterDataDbContext --project src/Modules/MasterData/Beesline.BeeSample.MasterData --startup-project src/Beesline.BeeSample.Web
+```
+
+To have something to look at, open http://localhost:5180/Dev/SampleData once the app runs and click
+**Add sample data**. It fills empty tables in your local database with invented data, and skips any
+module that already has data.
+
 ## 4. Run the app
 
 ```powershell

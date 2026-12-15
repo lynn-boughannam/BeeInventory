@@ -1,4 +1,5 @@
 using Beesline.BeeSample.SharedKernel.Auditing;
+using Beesline.BeeSample.SharedKernel.Persistence;
 using Beesline.BeeSample.SharedKernel.Time;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -15,6 +16,7 @@ public static class SharedKernelModule
 
         services.AddSingleton<IClock, SystemClock>();
         services.AddScoped<AuditSaveChangesInterceptor>();
+        services.AddSingleton<ReadOnlyReferenceInterceptor>();
         return services;
     }
 }
