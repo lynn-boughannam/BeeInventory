@@ -1,0 +1,14 @@
+@model ListEntryFormViewModel
+@{
+  var cancelUrl = Url.Action("Index", new { list = Model.List == ReferenceListNames.Default ? (ReferenceList?)null : Model.List });
+}
+<form method="post" asp-action="@(Model.Id is null ? "Create" : "Edit")" asp-route-id="@Model.Id" class="bee-form">
+  <input type="hidden" asp-for="RowVersion" />
+  <input type="hidden" asp-for="List" />
+
+  <form-section title="@Model.List.Title()">
+    <bee-field asp-for="Name" />
+  </form-section>
+
+  <form-actions cancel-url="@cancelUrl" />
+</form>

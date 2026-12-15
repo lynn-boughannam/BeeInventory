@@ -1,0 +1,7 @@
+@model SampleIndexViewModel
+<page-header title="Sample Library" subtitle="Every raw-material sample, newest first. Search covers codes, names, lists, batches, serial numbers and INCI names.">
+  <page-action asp-action="Create" primary="true" policy="@SamplesPolicies.Manage">Add sample</page-action>
+</page-header>
+
+<partial name="_Filters" model="Model.Query" />
+<partial name="_Grid" model="Model" />

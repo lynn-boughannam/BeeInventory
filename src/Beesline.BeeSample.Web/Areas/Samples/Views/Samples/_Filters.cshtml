@@ -1,0 +1,5 @@
+@model SampleListQuery
+<filter-bar search-placeholder="Search by code, RM name, supplier, batch, serial number or INCI name">
+  <bee-field asp-for="Status" option-label="Active" />
+  <bee-field asp-for="ZeroStockOnly" asp-items="SampleIndexViewModel.StockOptions" option-label="All samples" />
+</filter-bar>

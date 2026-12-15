@@ -3,8 +3,8 @@ using Beesline.BeeSample.SharedKernel.Domain;
 namespace Beesline.BeeSample.MasterData.Domain;
 
 /// <summary>
-/// An entry of a reference list (chemical family, regulatory function and, later, supplier, function, physical
-/// form, project). Names are 1–100 characters and unique ignoring case and spacing. Entries are deactivated,
+/// An entry of a reference list (chemical family, regulatory function, supplier, function, physical form,
+/// project). Names are 1–100 characters and unique ignoring case and spacing. Entries are deactivated,
 /// never deleted (requirements, decision 4), so records that use them keep their history.
 /// </summary>
 public abstract class ListEntry : Entity
