@@ -1,0 +1,8 @@
+@model IngredientIndexViewModel
+<page-header title="Ingredient List" subtitle="One record per INCI name, shared by every sample and order.">
+  <page-action asp-action="Create" primary="true" policy="@IngredientsPolicies.Edit">Add ingredient</page-action>
+</page-header>
+
+<partial name="_Filters" model="Model.Query" />
+<partial name="_Grid" model="Model" />
+<p class="bee-caption mb-0">Rows in amber have no regulatory, safety, environmental or rating data yet.</p>

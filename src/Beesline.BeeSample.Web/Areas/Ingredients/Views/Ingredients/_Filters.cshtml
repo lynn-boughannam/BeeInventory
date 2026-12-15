@@ -1,0 +1,5 @@
+@model IngredientListQuery
+<filter-bar search-placeholder="Search by INCI name, code, CAS number, chemical family or function">
+  <bee-field asp-for="Status" option-label="Active" />
+  <bee-field asp-for="IncompleteOnly" asp-items="IngredientIndexViewModel.DataOptions" option-label="All ingredients" />
+</filter-bar>

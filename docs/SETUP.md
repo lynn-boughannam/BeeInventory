@@ -64,8 +64,9 @@ It starts on http://localhost:5180 and https://localhost:7180 in the Development
 - http://localhost:5180/health shows whether the app can reach your database.
 - http://localhost:5180/Dev/UiKit shows every shared UI component. It is a developer page, so it
   only exists in Development.
-- Until Entra sign-in is set up (step 6), the other pages send you to `/Dev/SignIn`, which explains
-  what is missing.
+- Until Entra sign-in is set up (step 6), the other pages send you to `/Dev/SignIn`, where you sign in
+  as an invented test user (an Admin or a Formulator) to try each role. This only works on your own
+  machine in Development.
 
 If the browser warns about the HTTPS certificate, trust the .NET development certificate once:
 

@@ -1,4 +1,6 @@
+using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Reflection;
 
 namespace Beesline.BeeSample.Web.Infrastructure;
 
@@ -28,4 +30,16 @@ public static class BeeFormat
         value?.ToString("N" + decimals.ToString(CultureInfo.InvariantCulture), CultureInfo.InvariantCulture) ?? Missing;
 
     public static string Count(int value) => value.ToString("N0", CultureInfo.InvariantCulture);
+
+    /// <summary>An enum value's [Display(Name)], or its member name; null when there is no value.</summary>
+    public static string? Display(Enum? value)
+    {
+        if (value is null)
+        {
+            return null;
+        }
+
+        var name = value.ToString();
+        return value.GetType().GetField(name)?.GetCustomAttribute<DisplayAttribute>()?.GetName() ?? name;
+    }
 }

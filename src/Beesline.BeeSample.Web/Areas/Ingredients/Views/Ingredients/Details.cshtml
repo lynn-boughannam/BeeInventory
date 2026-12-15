@@ -1,0 +1,105 @@
+@model IngredientDetailsViewModel
+<page-header title="@Model.InciName" record="@Model.Code" subtitle="@Model.Code">
+  @if (Model.CanEdit)
+  {
+    <page-action asp-action="Edit" asp-route-id="@Model.Id" primary="true">Edit ingredient</page-action>
+    @if (Model.IsActive)
+    {
+      <confirm-button url="@Url.Action("Deactivate", new { id = Model.Id })"
+                      confirm-title="@($"Deactivate {Model.Code}?")"
+                      confirm-message="It stays in the history of every sample and order, but can't be picked for new ones. You can reactivate it later."
+                      confirm-text="Deactivate">Deactivate</confirm-button>
+    }
+    else
+    {
+      <confirm-button url="@Url.Action("Reactivate", new { id = Model.Id })" danger="false"
+                      confirm-title="@($"Reactivate {Model.Code}?")"
+                      confirm-message="It can be picked for new samples and orders again."
+                      confirm-text="Reactivate">Reactivate</confirm-button>
+    }
+  }
+</page-header>
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+@if (!Model.IsActive || Model.IsIncomplete)
+{
+  <div class="d-flex flex-wrap gap-2">
+    @if (!Model.IsActive)
+    {
+      <status-badge status="Inactive" />
+    }
+    @if (Model.IsIncomplete)
+    {
+      <status-badge status="Incomplete: no regulatory, safety, environmental or rating data yet" tone="Warning" />
+    }
+  </div>
+}
+
+<section class="card" id="ingredient"><div class="card-body">
+  <detail-tabs anchor="ingredient">
+    <detail-tab title="General">
+      <dl class="bee-dl cols-3">
+        <detail-item label="Chemical family" value="@Model.ChemicalFamily" />
+        <detail-item label="Regulatory function" value="@Model.RegulatoryFunction" />
+        <detail-item label="CAS numbers">
+          @foreach (var cas in Model.CasNumbers)
+          {
+            <span class="bee-chip">@cas</span>
+          }
+        </detail-item>
+        <detail-item label="Molecular formula" value="@Model.MolecularFormula" />
+        <detail-item label="Molecular weight (g/mol)" value="@Model.MolecularWeight" />
+        <detail-item label="YUKA rating"><rating-pips value="@Model.YukaRating" /></detail-item>
+        <detail-item label="INCI Beauty rating"><rating-pips value="@Model.InciBeautyRating" /></detail-item>
+        <detail-item label="Beesline rating"><rating-pips value="@Model.BeeslineRating" /></detail-item>
+      </dl>
+      <dl class="bee-dl mt-3">
+        <detail-item label="Comments" value="@Model.Comments" />
+      </dl>
+    </detail-tab>
+    <detail-tab title="Regulatory">
+      <dl class="bee-dl cols-3">
+        <detail-item label="EU regulation" value="@Model.EuRegulation" />
+        <detail-item label="EU annex" value="@Model.EuAnnex" />
+        <detail-item label="Restriction" value="@Model.Restriction" />
+        <detail-item label="EU opinion" value="@Model.EuOpinion" />
+        <detail-item label="China listed" value="@Model.ChinaListed" />
+      </dl>
+    </detail-tab>
+    <detail-tab title="Safety">
+      <dl class="bee-dl cols-3">
+        <detail-item label="Endocrine disruptor" value="@Model.EndocrineDisruptor" />
+        <detail-item label="CMR" value="@Model.Cmr" />
+        <detail-item label="Dermal absorption (DAP)" value="@Model.DermalAbsorption" />
+        <detail-item label="NOAEL (mg/kg bw/day)" value="@Model.Noael" />
+      </dl>
+    </detail-tab>
+    <detail-tab title="Environmental">
+      <dl class="bee-dl cols-3">
+        <detail-item label="Biodegradability" value="@Model.Biodegradability" />
+        <detail-item label="PBT" value="@Model.Pbt" />
+        <detail-item label="Aquatic toxicity" value="@Model.AquaticToxicity" />
+        <detail-item label="Aquatic hazard statements" value="@Model.HazardStatements" />
+      </dl>
+    </detail-tab>
+    <detail-tab title="@($"Used in ({Model.UsedIn.Count})")" key="usedin">
+      @if (Model.UsedIn.Count == 0)
+      {
+        <p class="bee-caption mb-0">Not used by any sample.</p>
+      }
+      else
+      {
+        <dl class="bee-dl">
+          <detail-item label="Samples">
+            @foreach (var sample in Model.UsedIn)
+            {
+              <div>@sample</div>
+            }
+          </detail-item>
+        </dl>
+      }
+    </detail-tab>
+  </detail-tabs>
+  <audit-footer model="Model.Audit" />
+</div></section>
