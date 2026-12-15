@@ -29,6 +29,9 @@ public sealed partial class WebFactory : WebApplicationFactory<Program>
     /// <summary>Key of a <see cref="TestUsers"/> entry ("admin", "formulator"), or null for no sign-in.</summary>
     public string? SignedInAs { get; init; }
 
+    /// <summary>Replaces services for one test, for example a module service with an in-memory stand-in.</summary>
+    public Action<IServiceCollection>? TestServices { get; init; }
+
     public HttpClient CreateNonRedirectingClient() => CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     /// <summary>The antiforgery token from a rendered page, for posting forms.</summary>
@@ -45,6 +48,11 @@ public sealed partial class WebFactory : WebApplicationFactory<Program>
         builder.UseSetting("AzureAd:TenantId", EntraConfigured ? "00000000-0000-0000-0000-000000000001" : string.Empty);
         builder.UseSetting("AzureAd:ClientId", EntraConfigured ? "00000000-0000-0000-0000-000000000002" : string.Empty);
         builder.ConfigureServices(services => services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter(RemoteIp)));
+        if (TestServices is not null)
+        {
+            builder.ConfigureTestServices(TestServices);
+        }
+
         if (SignedInAs is not null)
         {
             var user = TestUsers.Find(SignedInAs) ?? throw new ArgumentException($"No test user '{SignedInAs}'.");
