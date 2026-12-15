@@ -160,6 +160,10 @@ internal sealed class ListEntryService(
     {
         ReferenceList.ChemicalFamilies => db.ChemicalFamilies,
         ReferenceList.RegulatoryFunctions => db.RegulatoryFunctions,
+        ReferenceList.Suppliers => db.Suppliers,
+        ReferenceList.Functions => db.Functions,
+        ReferenceList.PhysicalForms => db.PhysicalForms,
+        ReferenceList.Projects => db.Projects,
         _ => throw new ArgumentOutOfRangeException(nameof(list), list, "Unknown reference list."),
     };
 
@@ -167,6 +171,10 @@ internal sealed class ListEntryService(
     {
         ReferenceList.ChemicalFamilies => db.ChemicalFamilies.Add(new ChemicalFamily(name)).Entity,
         ReferenceList.RegulatoryFunctions => db.RegulatoryFunctions.Add(new RegulatoryFunction(name)).Entity,
+        ReferenceList.Suppliers => db.Suppliers.Add(new Supplier(name)).Entity,
+        ReferenceList.Functions => db.Functions.Add(new Function(name)).Entity,
+        ReferenceList.PhysicalForms => db.PhysicalForms.Add(new PhysicalForm(name)).Entity,
+        ReferenceList.Projects => db.Projects.Add(new Project(name)).Entity,
         _ => throw new ArgumentOutOfRangeException(nameof(list), list, "Unknown reference list."),
     };
 

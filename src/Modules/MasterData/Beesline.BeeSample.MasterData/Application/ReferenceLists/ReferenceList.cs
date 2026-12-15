@@ -3,8 +3,8 @@ using System.ComponentModel.DataAnnotations;
 namespace Beesline.BeeSample.MasterData.Application.ReferenceLists;
 
 /// <summary>
-/// The reference lists the Admin maintains on the Reference Lists screen. Supplier, Function, Physical form and
-/// Project are added here as their tables arrive.
+/// The reference lists the Admin maintains on the Reference Lists screen. A new list is one more value here, a
+/// table, and one line in each switch below and in ListEntryService.
 /// </summary>
 public enum ReferenceList
 {
@@ -13,6 +13,18 @@ public enum ReferenceList
 
     [Display(Name = "Regulatory functions")]
     RegulatoryFunctions = 2,
+
+    [Display(Name = "Suppliers")]
+    Suppliers = 3,
+
+    [Display(Name = "Functions")]
+    Functions = 4,
+
+    [Display(Name = "Physical forms")]
+    PhysicalForms = 5,
+
+    [Display(Name = "Projects")]
+    Projects = 6,
 }
 
 public static class ReferenceListNames
@@ -25,6 +37,10 @@ public static class ReferenceListNames
     {
         ReferenceList.ChemicalFamilies => "Chemical families",
         ReferenceList.RegulatoryFunctions => "Regulatory functions",
+        ReferenceList.Suppliers => "Suppliers",
+        ReferenceList.Functions => "Functions",
+        ReferenceList.PhysicalForms => "Physical forms",
+        ReferenceList.Projects => "Projects",
         _ => throw new ArgumentOutOfRangeException(nameof(list), list, "Unknown reference list."),
     };
 
@@ -33,6 +49,10 @@ public static class ReferenceListNames
     {
         ReferenceList.ChemicalFamilies => "chemical family",
         ReferenceList.RegulatoryFunctions => "regulatory function",
+        ReferenceList.Suppliers => "supplier",
+        ReferenceList.Functions => "function",
+        ReferenceList.PhysicalForms => "physical form",
+        ReferenceList.Projects => "project",
         _ => throw new ArgumentOutOfRangeException(nameof(list), list, "Unknown reference list."),
     };
 }

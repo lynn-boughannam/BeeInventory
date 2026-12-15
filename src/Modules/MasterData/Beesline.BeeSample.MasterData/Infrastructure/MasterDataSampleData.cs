@@ -4,7 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Beesline.BeeSample.MasterData.Infrastructure;
 
-/// <summary>Invented list entries for a developer's empty local database. Not real Beesline values.</summary>
+/// <summary>
+/// Invented list entries for a developer's local database. Not real Beesline values or suppliers. Each list is
+/// filled only while it is empty, so a list added later is filled in a database that already has the others.
+/// </summary>
 internal sealed class MasterDataSampleData(MasterDataDbContext db) : IDevSampleData
 {
     public static readonly IReadOnlyList<string> ChemicalFamilies =
@@ -19,6 +22,27 @@ internal sealed class MasterDataSampleData(MasterDataDbContext db) : IDevSampleD
         "Perfuming", "Preservative", "Skin conditioning", "UV filter", "Viscosity controlling",
     ];
 
+    public static readonly IReadOnlyList<string> Suppliers =
+    [
+        "Bluefen Chemicals", "Halcyon Aromatics", "Meridian Extracts", "Northwind Botanicals", "Orchard & Pine",
+        "Saltmarsh Labs",
+    ];
+
+    public static readonly IReadOnlyList<string> Functions =
+    [
+        "Emollient", "Emulsifier", "Fixative", "Fragrance", "Humectant", "Preservative", "Thickener",
+    ];
+
+    public static readonly IReadOnlyList<string> PhysicalForms =
+    [
+        "Flakes", "Liquid", "Paste", "Pellets", "Powder", "Solid", "Wax",
+    ];
+
+    public static readonly IReadOnlyList<string> Projects =
+    [
+        "Core Range", "Night Garden", "Spring Mist",
+    ];
+
     public int Order => 10;
 
     public async Task<string> AddAsync(CancellationToken ct)
@@ -28,14 +52,33 @@ internal sealed class MasterDataSampleData(MasterDataDbContext db) : IDevSampleD
             return "MasterData: the database isn't up to date. Run dotnet ef database update --context MasterDataDbContext first.";
         }
 
-        if (await db.ChemicalFamilies.AnyAsync(ct) || await db.RegulatoryFunctions.AnyAsync(ct))
+        List<string> added = [];
+        await FillAsync(db.ChemicalFamilies, ChemicalFamilies, name => new ChemicalFamily(name), "chemical families", added, ct);
+        await FillAsync(db.RegulatoryFunctions, RegulatoryFunctions, name => new RegulatoryFunction(name), "regulatory functions", added, ct);
+        await FillAsync(db.Suppliers, Suppliers, name => new Supplier(name), "suppliers", added, ct);
+        await FillAsync(db.Functions, Functions, name => new Function(name), "functions", added, ct);
+        await FillAsync(db.PhysicalForms, PhysicalForms, name => new PhysicalForm(name), "physical forms", added, ct);
+        await FillAsync(db.Projects, Projects, name => new Project(name), "projects", added, ct);
+
+        if (added.Count == 0)
         {
             return "MasterData: lists already have entries, nothing added.";
         }
 
-        db.ChemicalFamilies.AddRange(ChemicalFamilies.Select(name => new ChemicalFamily(name)));
-        db.RegulatoryFunctions.AddRange(RegulatoryFunctions.Select(name => new RegulatoryFunction(name)));
         await db.SaveChangesAsync(ct);
-        return $"MasterData: added {ChemicalFamilies.Count} chemical families and {RegulatoryFunctions.Count} regulatory functions.";
+        return $"MasterData: added {string.Join(", ", added)}.";
+    }
+
+    private static async Task FillAsync<T>(
+        DbSet<T> table, IReadOnlyList<string> names, Func<string, T> create, string label, List<string> added, CancellationToken ct)
+        where T : ListEntry
+    {
+        if (await table.AnyAsync(ct))
+        {
+            return;
+        }
+
+        table.AddRange(names.Select(create));
+        added.Add($"{names.Count} {label}");
     }
 }

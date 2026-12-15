@@ -13,6 +13,14 @@ internal interface IMasterDataDbContext
 
     DbSet<RegulatoryFunction> RegulatoryFunctions { get; }
 
+    DbSet<Supplier> Suppliers { get; }
+
+    DbSet<Function> Functions { get; }
+
+    DbSet<PhysicalForm> PhysicalForms { get; }
+
+    DbSet<Project> Projects { get; }
+
     /// <summary>The save fails with a concurrency error unless the row still has the version the user read.</summary>
     void ExpectRowVersion(ListEntry entry, byte[] rowVersion);
 

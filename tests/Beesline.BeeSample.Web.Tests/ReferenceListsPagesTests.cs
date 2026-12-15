@@ -45,6 +45,33 @@ public sealed class ReferenceListsPagesTests
     }
 
     [Fact]
+    public async Task Index_ListFilter_OffersEveryList()
+    {
+        await using var factory = CreateFactory("admin");
+        using var client = factory.CreateNonRedirectingClient();
+
+        var html = await client.GetStringAsync(Page, Ct);
+
+        foreach (var list in new[] { "RegulatoryFunctions", "Suppliers", "Functions", "PhysicalForms", "Projects" })
+        {
+            html.ShouldContain($"value=\"{list}\"");
+        }
+    }
+
+    [Fact]
+    public async Task Index_Suppliers_ShowsThatList()
+    {
+        await using var factory = CreateFactory("admin");
+        using var client = factory.CreateNonRedirectingClient();
+
+        var html = await client.GetStringAsync($"{Page}?List=Suppliers", Ct);
+
+        html.ShouldContain("Add supplier");
+        html.ShouldContain("Invented Supplies");
+        html.ShouldNotContain("Esters");
+    }
+
+    [Fact]
     public async Task Sidebar_Admin_ShowsReferenceListsUnderSystemSettings()
     {
         await using var factory = CreateFactory("admin");
@@ -173,6 +200,7 @@ public sealed class ReferenceListsPagesTests
             (ReferenceList.ChemicalFamilies, 1, "Esters", true),
             (ReferenceList.ChemicalFamilies, 2, "Glycols", true),
             (ReferenceList.RegulatoryFunctions, 3, "Emollient", true),
+            (ReferenceList.Suppliers, 4, "Invented Supplies", true),
         ];
 
         public Task<PagedResult<ListEntryListItemDto>> ListAsync(ListEntryListQuery query, CancellationToken ct)

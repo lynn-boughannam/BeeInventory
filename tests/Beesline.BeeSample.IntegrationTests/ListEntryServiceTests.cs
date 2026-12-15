@@ -64,6 +64,22 @@ public sealed class ListEntryServiceTests : IAsyncLifetime
         error.Field.ShouldBe("Name");
     }
 
+    [Theory]
+    [InlineData(ReferenceList.Suppliers, "suppliers")]
+    [InlineData(ReferenceList.Functions, "functions")]
+    [InlineData(ReferenceList.PhysicalForms, "physical forms")]
+    [InlineData(ReferenceList.Projects, "projects")]
+    public async Task Create_InEachSampleList_StoresItAndRefusesADuplicate(ReferenceList list, string title)
+    {
+        var service = CreateService();
+
+        var id = (await service.CreateAsync(new CreateListEntryCommand(list, "Invented entry"), Ct)).Value;
+        var duplicate = await CreateService().CreateAsync(new CreateListEntryCommand(list, "INVENTED entry"), Ct);
+
+        (await CreateService().GetAsync(list, id, Ct)).Value.Name.ShouldBe("Invented entry");
+        duplicate.Errors.ShouldHaveSingleItem().Message.ShouldBe($"Invented entry is already in {title}.");
+    }
+
     [Fact]
     public async Task Create_SameNameInTheOtherList_IsAllowed()
     {

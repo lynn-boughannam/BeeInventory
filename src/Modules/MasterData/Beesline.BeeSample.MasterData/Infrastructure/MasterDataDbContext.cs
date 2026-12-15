@@ -13,6 +13,14 @@ internal sealed class MasterDataDbContext(DbContextOptions<MasterDataDbContext> 
 
     public DbSet<RegulatoryFunction> RegulatoryFunctions => Set<RegulatoryFunction>();
 
+    public DbSet<Supplier> Suppliers => Set<Supplier>();
+
+    public DbSet<Function> Functions => Set<Function>();
+
+    public DbSet<PhysicalForm> PhysicalForms => Set<PhysicalForm>();
+
+    public DbSet<Project> Projects => Set<Project>();
+
     public void ExpectRowVersion(ListEntry entry, byte[] rowVersion) =>
         Entry(entry).Property(e => e.RowVersion).OriginalValue = rowVersion;
 

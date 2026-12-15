@@ -9,10 +9,26 @@ public class CreateListEntryCommandValidatorTests
     private readonly CreateListEntryCommandValidator _create = new();
     private readonly UpdateListEntryCommandValidator _update = new();
 
-    [Fact]
-    public void Validate_NameInAKnownList_IsValid()
+    [Theory]
+    [InlineData(ReferenceList.ChemicalFamilies)]
+    [InlineData(ReferenceList.RegulatoryFunctions)]
+    [InlineData(ReferenceList.Suppliers)]
+    [InlineData(ReferenceList.Functions)]
+    [InlineData(ReferenceList.PhysicalForms)]
+    [InlineData(ReferenceList.Projects)]
+    public void Validate_NameInAKnownList_IsValid(ReferenceList list)
     {
-        _create.Validate(new CreateListEntryCommand(ReferenceList.ChemicalFamilies, "Esters")).IsValid.ShouldBeTrue();
+        _create.Validate(new CreateListEntryCommand(list, "Invented name")).IsValid.ShouldBeTrue();
+    }
+
+    [Fact]
+    public void Lists_EveryList_HasATitleAndAnEntryName()
+    {
+        foreach (var list in Enum.GetValues<ReferenceList>())
+        {
+            list.Title().ShouldNotBeNullOrWhiteSpace();
+            list.Entry().ShouldNotBeNullOrWhiteSpace();
+        }
     }
 
     [Theory]
