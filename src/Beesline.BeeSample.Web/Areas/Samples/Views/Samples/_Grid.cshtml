@@ -1,0 +1,35 @@
+@model SampleIndexViewModel
+<bee-grid result="Model.Items" query="Model.Query" noun="samples"
+          empty-text="No samples match. Clear the search or filters to see them all.">
+  <bee-column title="Code" sort="@SampleListQuery.SortByCode" />
+  <bee-column title="RM name" sort="@SampleListQuery.SortByName" />
+  <bee-column title="Category" sort="@SampleListQuery.SortByCategory" />
+  <bee-column title="Supplier" sort="@SampleListQuery.SortBySupplier" />
+  <bee-column title="Remaining (g)" sort="@SampleListQuery.SortByRemaining" numeric="true" />
+  <bee-column title="Received" sort="@SampleListQuery.SortByReceived" />
+  <bee-column title="Expires" sort="@SampleListQuery.SortByExpires" />
+  <bee-rows>
+    @foreach (var row in Model.Items.Items)
+    {
+      <tr data-href="@Url.Action("Details", new { id = row.Id })">
+        <td><record-link type="@SamplesMenu.SampleRecordType" id="row.Id" text="@row.Code" /></td>
+        <td>
+          @row.RmName
+          @if (row.IsDiscarded)
+          {
+            <status-badge status="Discarded" tone="Danger" />
+          }
+          else if (row.IsZeroStock)
+          {
+            <status-badge status="Zero stock" tone="Warning" />
+          }
+        </td>
+        <td>@row.Category</td>
+        <td>@row.Supplier</td>
+        <td class="bee-num">@row.Remaining</td>
+        <td>@row.Received</td>
+        <td>@row.Expires</td>
+      </tr>
+    }
+  </bee-rows>
+</bee-grid>

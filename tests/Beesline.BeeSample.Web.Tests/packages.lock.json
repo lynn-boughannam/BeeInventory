@@ -950,6 +950,20 @@
           "Beesline.BeeSample.SharedKernel": "[1.0.0, )"
         }
       },
+      "beesline.beesample.samples": {
+        "type": "Project",
+        "dependencies": {
+          "Beesline.BeeSample.Samples.Contracts": "[1.0.0, )",
+          "Beesline.BeeSample.SharedKernel": "[1.0.0, )",
+          "Microsoft.Extensions.Configuration.Abstractions": "[10.0.16, )"
+        }
+      },
+      "beesline.beesample.samples.contracts": {
+        "type": "Project",
+        "dependencies": {
+          "Beesline.BeeSample.SharedKernel": "[1.0.0, )"
+        }
+      },
       "beesline.beesample.sharedkernel": {
         "type": "Project",
         "dependencies": {
@@ -965,6 +979,8 @@
           "Beesline.BeeSample.Ingredients.Contracts": "[1.0.0, )",
           "Beesline.BeeSample.MasterData": "[1.0.0, )",
           "Beesline.BeeSample.MasterData.Contracts": "[1.0.0, )",
+          "Beesline.BeeSample.Samples": "[1.0.0, )",
+          "Beesline.BeeSample.Samples.Contracts": "[1.0.0, )",
           "Beesline.BeeSample.SharedKernel": "[1.0.0, )",
           "Microsoft.EntityFrameworkCore.SqlServer": "[10.0.16, )",
           "Microsoft.Identity.Web": "[4.19.0, )",
