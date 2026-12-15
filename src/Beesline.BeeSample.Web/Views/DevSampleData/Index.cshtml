@@ -1,0 +1,11 @@
+<page-header title="Sample data" subtitle="Invented data for your own local database, so screens have something to show." />
+
+<section class="card bee-page-narrow"><div class="card-body">
+  <p>Adds invented reference lists and records to <strong>your local database</strong>, module by module. A module that already has data is skipped, so nothing you entered is changed.</p>
+  <p>Bring the database up to date first. In the repo folder, run:</p>
+  <pre class="mb-3"><code>dotnet ef database update --context MasterDataDbContext --project src/Modules/MasterData/Beesline.BeeSample.MasterData --startup-project src/Beesline.BeeSample.Web</code></pre>
+  <form method="post" asp-action="Add">
+    <button type="submit" class="btn btn-primary" data-bee-save data-pending-label="Adding…">Add sample data</button>
+  </form>
+  <p class="bee-caption mt-3 mb-0">This page exists only in Development. The data is never part of a migration, so it can't reach Dev, Staging or Live.</p>
+</div></section>

@@ -1,3 +1,4 @@
+using Beesline.BeeSample.SharedKernel.Persistence;
 using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 
@@ -9,7 +10,7 @@ namespace Beesline.BeeSample.Web.Infrastructure;
 /// </summary>
 public sealed class SqlServerHealthCheck(IConfiguration configuration) : IHealthCheck
 {
-    public const string ConnectionStringName = "BeeSample";
+    public const string ConnectionStringName = ModuleDbContexts.ConnectionStringName;
 
     public async Task<HealthCheckResult> CheckHealthAsync(HealthCheckContext context, CancellationToken cancellationToken = default)
     {

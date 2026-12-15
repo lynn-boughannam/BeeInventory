@@ -25,6 +25,13 @@ public sealed class DevNavigation : INavigationContributor
             Section = MenuSection.Admin,
             Order = 1000,
         },
+        new MenuItem("Sample data", "inventory", "DevSampleData")
+        {
+            Group = "Developer",
+            GroupIcon = "code",
+            Section = MenuSection.Admin,
+            Order = 1010,
+        },
     ];
 
     public IEnumerable<RecordLinkRoute> GetRecordLinks() => [new RecordLinkRoute(DemoSampleType, "Dev", "Sample")];

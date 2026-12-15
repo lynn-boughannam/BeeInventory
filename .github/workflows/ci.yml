@@ -84,7 +84,10 @@ jobs:
       # as "<Context>|<project path>", e.g. "IngredientsDbContext|src/Modules/Ingredients/...csproj".
       - name: Check for missing migrations
         env:
-          EF_CONTEXTS: ""
+          # dotnet ef starts the app to read the model; Development needs no Entra IDs or secrets.
+          ASPNETCORE_ENVIRONMENT: Development
+          EF_CONTEXTS: >-
+            MasterDataDbContext|src/Modules/MasterData/Beesline.BeeSample.MasterData/Beesline.BeeSample.MasterData.csproj
         run: |
           for entry in $EF_CONTEXTS; do
             context="${entry%%|*}"
