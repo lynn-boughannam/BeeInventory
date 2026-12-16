@@ -350,6 +350,145 @@ public sealed class SamplesPagesTests
         new("IngredientIds", "2"),
     ];
 
+    [Fact]
+    public async Task Details_StockTab_OffersPieceActionsToTheAdmin()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var details = await client.GetStringAsync($"{List}/Details/7?tab=stock", Ct);
+
+        details.ShouldContain($"href=\"{List}/CheckOut/7?piece=3\"");
+        details.ShouldContain($"href=\"{List}/Return/7?piece=2\"");
+        details.ShouldContain($"href=\"{List}/DiscardPieces/7\"");
+        details.ShouldContain("Omar Selim since 30-Aug-2026");
+    }
+
+    [Fact]
+    public async Task Details_StockTab_HasNoPieceActionsForAFormulator()
+    {
+        await using var factory = new WebFactory { SignedInAs = "formulator" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var details = await client.GetStringAsync($"{List}/Details/7?tab=stock", Ct);
+
+        details.ShouldNotContain($"{List}/CheckOut/7");
+        details.ShouldNotContain($"{List}/DiscardPieces/7");
+    }
+
+    [Fact]
+    public async Task CheckOut_ValidForm_GoesToStockWithAToast()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+        var url = $"{List}/CheckOut/7?piece=3";
+        var page = await client.GetStringAsync(url, Ct);
+        List<KeyValuePair<string, string>> form =
+            [new("Piece", "3"), new("Formulator", "Rina Takeda"), new("CheckedOutOn", "2026-12-14"), Hidden(page, "RowVersion")];
+
+        using var response = await PostFormAsync(client, $"{List}/CheckOut/7", form, url);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location!.OriginalString.ShouldBe($"{List}/Details/7?tab=stock");
+        var details = await client.GetStringAsync(response.Headers.Location.OriginalString, Ct);
+        details.ShouldContain("SL-0107: Piece #3 checked out to Rina Takeda.");
+        details.ShouldContain("Rina Takeda since 14-Dec-2026");
+    }
+
+    [Fact]
+    public async Task CheckOut_ExpiredPiece_AsksForAReasonUpFront()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var page = await client.GetStringAsync($"{List}/CheckOut/3?piece=1", Ct);
+
+        page.ShouldContain("Piece #1 expired on 23-Nov-2026. To issue it anyway, give a reason.");
+        page.ShouldContain("name=\"ExpiredReason\"");
+    }
+
+    [Fact]
+    public async Task CheckOut_UnknownPiece_IsNotFound()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        using var response = await client.GetAsync($"{List}/CheckOut/7?piece=99", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task CheckOut_Formulator_IsForbidden()
+    {
+        await using var factory = new WebFactory { SignedInAs = "formulator" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        using var response = await client.GetAsync($"{List}/CheckOut/7?piece=3", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
+    public async Task Return_ValidForm_GoesToStockWithAToast()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+        var url = $"{List}/Return/7?piece=2";
+        var page = await client.GetStringAsync(url, Ct);
+        page.ShouldContain("data-bee-after-return");
+        List<KeyValuePair<string, string>> form =
+            [new("Piece", "2"), new("ReturnedOn", "2026-12-14"), new("UsedGrams", "8.4"), Hidden(page, "RowVersion")];
+
+        using var response = await PostFormAsync(client, $"{List}/Return/7", form, url);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        var details = await client.GetStringAsync(response.Headers.Location!.OriginalString, Ct);
+        details.ShouldContain("SL-0107: Piece #2 returned, 8.40 g used.");
+    }
+
+    [Fact]
+    public async Task Return_MoreThanThePieceHad_StaysOnTheFormWithTheReason()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+        var url = $"{List}/Return/7?piece=2";
+        var page = await client.GetStringAsync(url, Ct);
+        List<KeyValuePair<string, string>> form =
+            [new("Piece", "2"), new("ReturnedOn", "2026-12-14"), new("UsedGrams", "50"), Hidden(page, "RowVersion")];
+
+        using var response = await PostFormAsync(client, $"{List}/Return/7", form, url);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Ct)).ShouldContain("Enter the grams used, from 0 up to the 18.40 g piece #2 had left");
+    }
+
+    [Fact]
+    public async Task DiscardPieces_ChosenPieces_GoesToStockWithAToast()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+        var url = $"{List}/DiscardPieces/7";
+        var page = await client.GetStringAsync(url, Ct);
+        page.ShouldContain("data-bee-filter=\"PieceNumbers-list\"");
+        page.ShouldNotContain("value=\"2\"");
+        List<KeyValuePair<string, string>> form =
+            [new("PieceNumbers", "3"), new("PieceNumbers", "4"), new("Reason", "Invented reason: contaminated."), Hidden(page, "RowVersion")];
+
+        using var response = await PostFormAsync(client, url, form, url);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        var details = await client.GetStringAsync(response.Headers.Location!.OriginalString, Ct);
+        details.ShouldContain("SL-0107: 2 pieces discarded.");
+    }
+
+    private static KeyValuePair<string, string> Hidden(string page, string name)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(page, $"name=\"{name}\" value=\"([^\"]*)\"");
+        match.Success.ShouldBeTrue($"The page has no hidden {name}.");
+        return new(name, WebUtility.HtmlDecode(match.Groups[1].Value));
+    }
+
     /// <summary>A 100 g delivery in 3 pieces, with the hidden fields copied from the rendered Receive page.</summary>
     private static List<KeyValuePair<string, string>> ReceiveForm(string page, string? shelf)
     {

@@ -70,6 +70,9 @@ public sealed class SampleDetailsViewModel
     /// <summary>The user may receive a delivery: an active sample and the Manage permission.</summary>
     public bool CanReceive { get; init; }
 
+    /// <summary>The Admin can discard pieces: the sample is active and has pieces in stock.</summary>
+    public bool CanDiscardPieces { get; init; }
+
     /// <summary>Nothing has happened to the sample, so it can be deleted permanently (sample rule 7).</summary>
     public bool CanDelete { get; init; }
 }
@@ -86,7 +89,10 @@ public sealed record SamplePieceRow(
     string RemainingGrams,
     string State,
     BadgeTone Tone,
-    string HeldBy);
+    string HeldBy,
+    int Piece = 0,
+    bool CanCheckOut = false,
+    bool CanReturn = false);
 
 public sealed record SampleTransactionRow(string On, string Kind, string Grams, string Description, string LoggedBy);
 

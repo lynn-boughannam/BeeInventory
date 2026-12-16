@@ -1,6 +1,7 @@
 using Beesline.BeeSample.Samples;
 using Beesline.BeeSample.Samples.Application.Samples;
 using Beesline.BeeSample.SharedKernel.Results;
+using Beesline.BeeSample.SharedKernel.Time;
 using Beesline.BeeSample.Web.Areas.Samples.Models.Samples;
 using Beesline.BeeSample.Web.Infrastructure;
 using Microsoft.AspNetCore.Authorization;
@@ -14,7 +15,7 @@ namespace Beesline.BeeSample.Web.Areas.Samples.Controllers;
 /// </summary>
 [Area(SamplesMenu.Area)]
 [Authorize(Policy = SamplesPolicies.View)]
-public sealed class SamplesController(ISampleService samples, IAuthorizationService authorization) : Controller
+public sealed class SamplesController(ISampleService samples, IAuthorizationService authorization, IClock clock) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(SampleListQuery query, CancellationToken ct) =>
@@ -145,6 +146,92 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
     public async Task<IActionResult> Discard(int id, string? reason, CancellationToken ct) =>
         await AfterActionAsync(id, await samples.DiscardAsync(id, reason ?? string.Empty, ct), "discarded. It keeps all its history and can be restored.", ct);
 
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> CheckOut(int id, int piece, CancellationToken ct)
+    {
+        var model = new SampleCheckOutViewModel { Id = id, Piece = piece };
+        return await ShowCheckOutAsync(model, opening: true, ct);
+    }
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> CheckOut(int id, SampleCheckOutViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        model.Id = id;
+        if (ModelState.IsValid)
+        {
+            var result = await samples.CheckOutAsync(model.ToCommand(), ct);
+            if (result.IsSuccess)
+            {
+                return await PieceDoneAsync(id, $"Piece #{model.Piece} checked out to {model.Formulator}.", ct);
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        return await ShowCheckOutAsync(model, opening: false, ct);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Return(int id, int piece, CancellationToken ct)
+    {
+        var model = new SampleReturnViewModel { Id = id, Piece = piece };
+        return await ShowReturnAsync(model, opening: true, ct);
+    }
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Return(int id, SampleReturnViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        model.Id = id;
+        if (ModelState.IsValid)
+        {
+            var result = await samples.ReturnAsync(model.ToCommand(), ct);
+            if (result.IsSuccess)
+            {
+                return await PieceDoneAsync(id, $"Piece #{model.Piece} returned, {BeeFormat.Weight(model.UsedGrams)} g used.", ct);
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        return await ShowReturnAsync(model, opening: false, ct);
+    }
+
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> DiscardPieces(int id, CancellationToken ct)
+    {
+        var sample = await samples.GetAsync(id, ct);
+        return sample.IsSuccess ? View(new SampleDiscardPiecesViewModel().Fill(sample.Value, opening: true)) : NotFound();
+    }
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> DiscardPieces(int id, SampleDiscardPiecesViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        model.Id = id;
+        if (ModelState.IsValid)
+        {
+            var result = await samples.DiscardPiecesAsync(model.ToCommand(), ct);
+            if (result.IsSuccess)
+            {
+                var count = model.PieceNumbers.Distinct().Count();
+                return await PieceDoneAsync(id, count == 1 ? "1 piece discarded." : $"{count} pieces discarded.", ct);
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        var sample = await samples.GetAsync(id, ct);
+        return sample.IsSuccess ? View(model.Fill(sample.Value, opening: false)) : NotFound();
+    }
+
     [HttpPost]
     [Authorize(Policy = SamplesPolicies.Manage)]
     public async Task<IActionResult> Restore(int id, CancellationToken ct) =>
@@ -170,6 +257,30 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
         ModelState.AddResult(result);
         return await ShowDetailsAsync(sample.Value);
     }
+
+    private async Task<IActionResult> ShowCheckOutAsync(SampleCheckOutViewModel model, bool opening, CancellationToken ct)
+    {
+        var sample = await samples.GetAsync(model.Id, ct);
+        return sample.IsSuccess && model.Fill(sample.Value, await samples.GetFormulatorsAsync(ct), Today, opening)
+            ? View(nameof(CheckOut), model)
+            : NotFound();
+    }
+
+    private async Task<IActionResult> ShowReturnAsync(SampleReturnViewModel model, bool opening, CancellationToken ct)
+    {
+        var sample = await samples.GetAsync(model.Id, ct);
+        return sample.IsSuccess && model.Fill(sample.Value, Today, opening) ? View(nameof(Return), model) : NotFound();
+    }
+
+    /// <summary>After a piece action: the sample's Stock tab with a toast.</summary>
+    private async Task<IActionResult> PieceDoneAsync(int id, string message, CancellationToken ct)
+    {
+        var sample = await samples.GetAsync(id, ct);
+        TempData.Success(sample.IsSuccess ? $"{sample.Value.Code}: {message}" : message);
+        return RedirectToAction(nameof(Details), new { id, tab = "stock" });
+    }
+
+    private DateOnly Today => DateOnly.FromDateTime(clock.UtcNow);
 
     /// <summary>Success: back to Details with a toast. Failure: Details again, with the reason at the top.</summary>
     private async Task<IActionResult> AfterActionAsync(int id, Result result, string outcome, CancellationToken ct)

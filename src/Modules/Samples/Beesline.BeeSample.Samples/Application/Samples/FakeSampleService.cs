@@ -203,6 +203,158 @@ internal sealed class FakeSampleService(
         return Task.FromResult(new ShelfChoicesDto(cells, suggested?.ToString(), zone?.Name, zone?.Range));
     }
 
+    public Task<IReadOnlyList<string>> GetFormulatorsAsync(CancellationToken ct) =>
+        Task.FromResult(SeedData.Formulators);
+
+    public Task<Result> CheckOutAsync(CheckOutPieceCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var formulator = SeedData.Formulators.FirstOrDefault(f => string.Equals(f, command.Formulator?.Trim(), StringComparison.OrdinalIgnoreCase));
+        var reason = command.ExpiredReason?.Trim();
+        var result = ChangePiece(command.SampleId, command.RowVersion, command.PieceNumber, (sample, piece) =>
+        {
+            if (piece.State != PieceState.InStock)
+            {
+                return Result<SampleDetailsDto>.Failure(NotInStock(piece));
+            }
+
+            if (formulator is null)
+            {
+                return Result<SampleDetailsDto>.Failure(Error.Validation(
+                    "Samples.UnknownFormulator", "Choose a formulator from the list.", nameof(command.Formulator)));
+            }
+
+            if (CheckDate(command.CheckedOutOn, piece.ReceivedOn, "checkout", "it was received", nameof(command.CheckedOutOn)) is { } dateError)
+            {
+                return Result<SampleDetailsDto>.Failure(dateError);
+            }
+
+            var expired = piece.ExpiresOn < command.CheckedOutOn;
+            if (expired && string.IsNullOrEmpty(reason))
+            {
+                return Result<SampleDetailsDto>.Failure(Error.Validation(
+                    "Samples.PieceExpired",
+                    $"Piece #{piece.Number} expired on {piece.ExpiresOn:dd-MMM-yyyy}. Give a reason to issue it anyway, or choose another piece.",
+                    nameof(command.ExpiredReason)));
+            }
+
+            if (reason?.Length > MaxReasonLength)
+            {
+                return Result<SampleDetailsDto>.Failure(Error.Validation(
+                    "Samples.ReasonTooLong", $"Shorten the reason to {MaxReasonLength} characters or fewer.", nameof(command.ExpiredReason)));
+            }
+
+            var note = expired ? $". Expired on {piece.ExpiresOn:dd-MMM-yyyy}, issued because: {reason}" : string.Empty;
+            return Result<SampleDetailsDto>.Success(WithPieces(
+                sample,
+                [piece with { State = PieceState.CheckedOut, HeldBy = formulator, HeldSince = command.CheckedOutOn }],
+                new SampleTransactionDto(command.CheckedOutOn, "Checked out", piece.RemainingGrams, $"Piece #{piece.Number} to {formulator}{note}", UserName)));
+        });
+
+        Log(result, "Piece {Piece} of sample {SampleId} checked out by {UserId}", command.PieceNumber, command.SampleId);
+        return Task.FromResult(result);
+    }
+
+    public Task<Result> ReturnAsync(ReturnPieceCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var result = ChangePiece(command.SampleId, command.RowVersion, command.PieceNumber, (sample, piece) =>
+        {
+            if (piece.State != PieceState.CheckedOut)
+            {
+                return Result<SampleDetailsDto>.Failure(Error.Conflict(
+                    "Samples.PieceNotOut", $"Piece #{piece.Number} isn't checked out, so there is nothing to return. Reload the page to see its state."));
+            }
+
+            if (CheckDate(command.ReturnedOn, piece.HeldSince ?? piece.ReceivedOn, "return", "it was checked out", nameof(command.ReturnedOn)) is { } dateError)
+            {
+                return Result<SampleDetailsDto>.Failure(dateError);
+            }
+
+            var used = command.UsedGrams;
+            if (used < 0 || decimal.Round(used, 2) != used || used > piece.RemainingGrams)
+            {
+                return Result<SampleDetailsDto>.Failure(Error.Validation(
+                    "Samples.UsedGrams",
+                    $"Enter the grams used, from 0 up to the {piece.RemainingGrams:N2} g piece #{piece.Number} had left, with at most 2 decimals.",
+                    nameof(command.UsedGrams)));
+            }
+
+            var left = piece.RemainingGrams - used;
+            var state = left == 0 ? PieceState.Depleted : PieceState.InStock;
+            var outcome = left == 0 ? "nothing left, piece depleted" : $"{left:N2} g left";
+            return Result<SampleDetailsDto>.Success(WithPieces(
+                sample,
+                [piece with { RemainingGrams = left, State = state, HeldBy = null, HeldSince = null }],
+                new SampleTransactionDto(
+                    command.ReturnedOn, "Returned", used, $"Piece #{piece.Number} returned by {piece.HeldBy}, {used:N2} g used, {outcome}", UserName)));
+        });
+
+        Log(result, "Piece {Piece} of sample {SampleId} returned by {UserId}", command.PieceNumber, command.SampleId);
+        return Task.FromResult(result);
+    }
+
+    public Task<Result> DiscardPiecesAsync(DiscardPiecesCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var reason = command.Reason?.Trim() ?? string.Empty;
+        var numbers = command.PieceNumbers.Distinct().Order().ToList();
+        var result = store.Write(all =>
+        {
+            var index = all.FindIndex(s => s.Id == command.SampleId);
+            if (index < 0)
+            {
+                return Result.Failure(NotFound());
+            }
+
+            var current = all[index];
+            if (Unchangeable(current, command.RowVersion) is { } stale)
+            {
+                return Result.Failure(stale);
+            }
+
+            if (numbers.Count == 0)
+            {
+                return Result.Failure(Error.Validation("Samples.NoPieces", "Choose at least one piece to discard.", nameof(command.PieceNumbers)));
+            }
+
+            if (reason.Length is 0 or > MaxReasonLength)
+            {
+                return Result.Failure(Error.Validation(
+                    "Samples.DiscardReason", $"Give a reason for discarding, up to {MaxReasonLength} characters.", nameof(command.Reason)));
+            }
+
+            List<SamplePieceDto> pieces = [];
+            foreach (var number in numbers)
+            {
+                var piece = current.Pieces.FirstOrDefault(p => p.Number == number);
+                if (piece is null)
+                {
+                    return Result.Failure(NoSuchPiece(current, number));
+                }
+
+                if (piece.State != PieceState.InStock)
+                {
+                    return Result.Failure(NotInStock(piece));
+                }
+
+                pieces.Add(piece with { State = PieceState.Discarded });
+            }
+
+            var today = DateOnly.FromDateTime(clock.UtcNow);
+            var list = string.Join(", ", numbers.Select(n => $"#{n}"));
+            all[index] = WithPieces(
+                current,
+                pieces,
+                new SampleTransactionDto(
+                    today, "Discarded", pieces.Sum(p => p.RemainingGrams), $"{(pieces.Count == 1 ? "Piece" : "Pieces")} {list} discarded: {reason}", UserName));
+            return Result.Success();
+        });
+
+        Log(result, "Pieces {Pieces} of sample {SampleId} discarded by {UserId}", string.Join(",", numbers), command.SampleId);
+        return Task.FromResult(result);
+    }
+
     public Task<Result> DiscardAsync(int id, string reason, CancellationToken ct)
     {
         var trimmed = reason?.Trim() ?? string.Empty;
@@ -316,6 +468,91 @@ internal sealed class FakeSampleService(
     }
 
     private string UserName => currentUser.DisplayName ?? "Unknown user";
+
+    /// <summary>
+    /// The checks every piece action shares: the sample exists, isn't discarded and hasn't changed since the form
+    /// opened (receiving rule 8), and the piece exists. The change and its history entry are saved together.
+    /// </summary>
+    private Result ChangePiece(
+        int sampleId, byte[] rowVersion, int pieceNumber, Func<SampleDetailsDto, SamplePieceDto, Result<SampleDetailsDto>> change) =>
+        store.Write(all =>
+        {
+            var index = all.FindIndex(s => s.Id == sampleId);
+            if (index < 0)
+            {
+                return Result.Failure(NotFound());
+            }
+
+            var current = all[index];
+            if (Unchangeable(current, rowVersion) is { } error)
+            {
+                return Result.Failure(error);
+            }
+
+            var piece = current.Pieces.FirstOrDefault(p => p.Number == pieceNumber);
+            if (piece is null)
+            {
+                return Result.Failure(NoSuchPiece(current, pieceNumber));
+            }
+
+            var changed = change(current, piece);
+            if (changed.IsFailure)
+            {
+                return Result.Failure(changed.Errors);
+            }
+
+            all[index] = changed.Value;
+            return Result.Success();
+        });
+
+    private static Error? Unchangeable(SampleDetailsDto sample, byte[] rowVersion) =>
+        sample.Status == SampleStatus.Discarded ? IsDiscarded(sample)
+        : !sample.RowVersion.AsSpan().SequenceEqual(rowVersion) ? Error.Conflict(
+            "Samples.Changed",
+            "Someone else changed this sample after you opened the form. Reload the page to see their change, then try again.")
+        : null;
+
+    private static Error NoSuchPiece(SampleDetailsDto sample, int number) => Error.NotFound(
+        "Samples.NoSuchPiece", $"{sample.Code} has no piece #{number}. Go back to the sample and choose a piece from its stock.");
+
+    private static Error NotInStock(SamplePieceDto piece) => Error.Conflict(
+        "Samples.PieceNotInStock",
+        piece.State switch
+        {
+            PieceState.CheckedOut => $"Piece #{piece.Number} is checked out to {piece.HeldBy}. Log its return first.",
+            PieceState.Depleted => $"Piece #{piece.Number} is depleted: nothing is left of it.",
+            _ => $"Piece #{piece.Number} is already discarded.",
+        });
+
+    /// <summary>Checkout rule 5: backdated is fine, the future isn't, and not before the piece's previous step.</summary>
+    private Error? CheckDate(DateOnly date, DateOnly earliest, string what, string after, string field)
+    {
+        var today = DateOnly.FromDateTime(clock.UtcNow);
+        return date > today
+            ? Error.Validation("Samples.FutureDate", $"The {what} date can't be in the future. Enter {today:dd-MMM-yyyy} or earlier.", field)
+            : date < earliest
+                ? Error.Validation("Samples.DateTooEarly", $"The {what} date can't be before {after} ({earliest:dd-MMM-yyyy}).", field)
+                : null;
+    }
+
+    /// <summary>The sample with the changed pieces and a new history entry, newest first.</summary>
+    private SampleDetailsDto WithPieces(SampleDetailsDto sample, IReadOnlyList<SamplePieceDto> changed, SampleTransactionDto entry) => sample with
+    {
+        Pieces = [.. sample.Pieces.Select(p => changed.FirstOrDefault(c => c.Number == p.Number) ?? p)],
+        Transactions = [entry, .. sample.Transactions],
+        Audit = sample.Audit with { ModifiedBy = UserName, ModifiedAtUtc = clock.UtcNow },
+        RowVersion = store.NextVersion(),
+    };
+
+    private void Log(Result result, string message, object piece, int sampleId)
+    {
+        if (result.IsSuccess)
+        {
+#pragma warning disable CA2254 // The templates are constants passed in by the callers above.
+            logger.LogInformation(message, piece, sampleId, currentUser.UserId);
+#pragma warning restore CA2254
+        }
+    }
 
     private static Error NotFound() => Error.NotFound(
         "Samples.NotFound",
@@ -611,6 +848,8 @@ internal sealed class FakeSampleService(
             new(11, "INCI0011", "Isoamyl Corallate"), new(12, "INCI0012", "Cocoyl Hollowate"),
         ];
 
+        public static readonly IReadOnlyList<string> Formulators = ["Joel Marsh", "Lea Brandt", "Omar Selim", "Rina Takeda"];
+
         private static readonly string[] _formulators = ["Joel Marsh", "Rina Takeda", "Omar Selim", "Lea Brandt"];
 
         /// <summary>What has happened to a seeded sample, so every state the screens show is in the data.</summary>
@@ -706,7 +945,8 @@ internal sealed class FakeSampleService(
         {
             var serial = $"SN-26-{(i + 1) * 7:0000}";
             var batch = $"B-{2200 + (i * 37):0000}";
-            var expires = received.AddMonths(6 + (i % 4 * 3));
+            // SL-0103's pieces are past their expiry, so issuing expired stock (D5) can be tried.
+            var expires = i == 2 ? received.AddMonths(5) : received.AddMonths(6 + (i % 4 * 3));
             return [.. Enumerable.Range(1, seed.Pieces).Select(n =>
             {
                 var (remaining, state, holder) = (seed.Story, n) switch
@@ -716,7 +956,8 @@ internal sealed class FakeSampleService(
                     (Story.InUse, 2) => (seed.PieceGrams - 6.6m, PieceState.CheckedOut, _formulators[i % _formulators.Length]),
                     _ => (seed.PieceGrams, PieceState.InStock, null),
                 };
-                return new SamplePieceDto(n, serial, batch, received, expires, seed.PieceGrams, remaining, state, holder);
+                return new SamplePieceDto(
+                    n, serial, batch, received, expires, seed.PieceGrams, remaining, state, holder, holder is null ? null : CheckedOutOn(received, n));
             })];
         }
 
@@ -732,18 +973,21 @@ internal sealed class FakeSampleService(
             foreach (var piece in pieces.Where(p => p.State != PieceState.InStock))
             {
                 var holder = piece.HeldBy ?? _formulators[piece.Number % _formulators.Length];
-                var out_ = received.AddDays(10 + (piece.Number * 7));
+                var out_ = CheckedOutOn(received, piece.Number);
                 history.Add(new(out_, "Checked out", piece.ReceivedGrams, $"Piece #{piece.Number} to {holder}", Keeper));
                 if (piece.State == PieceState.CheckedOut)
                 {
                     continue;
                 }
 
-                history.Add(new(out_.AddDays(8), "Usage logged", piece.ReceivedGrams, $"Piece #{piece.Number} used up, returned by {holder}", Keeper));
+                history.Add(new(
+                    out_.AddDays(8), "Returned", piece.ReceivedGrams, $"Piece #{piece.Number} returned by {holder}, {piece.ReceivedGrams:N2} g used, nothing left, piece depleted", Keeper));
             }
 
             return [.. history.OrderByDescending(t => t.On)];
         }
+
+        private static DateOnly CheckedOutOn(DateOnly received, int piece) => received.AddDays(10 + (piece * 7));
 
         private static List<LookupItemDto> Lookups(params string[] names) =>
             [.. names.Select((name, index) => new LookupItemDto(index + 1, name))];

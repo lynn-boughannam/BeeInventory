@@ -81,7 +81,10 @@ public sealed record SampleDetailsDto
 /// <summary>An ingredient of the sample's INCI composition.</summary>
 public sealed record SampleIngredientDto(int IngredientId, string Code, string InciName);
 
-/// <summary>One container of the sample, from one delivery (serial number and batch).</summary>
+/// <summary>
+/// One container of the sample, from one delivery (serial number and batch). <see cref="HeldBy"/> and
+/// <see cref="HeldSince"/> are set while the piece is checked out.
+/// </summary>
 public sealed record SamplePieceDto(
     int Number,
     string SerialNumber,
@@ -91,7 +94,8 @@ public sealed record SamplePieceDto(
     decimal ReceivedGrams,
     decimal RemainingGrams,
     PieceState State,
-    string? HeldBy);
+    string? HeldBy,
+    DateOnly? HeldSince = null);
 
 /// <summary>Where a piece is in its life.</summary>
 public enum PieceState

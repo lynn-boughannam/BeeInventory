@@ -1,0 +1,22 @@
+@model SampleDiscardPiecesViewModel
+<page-header title="Discard pieces" record="@Model.Code" subtitle="@($"{Model.Code} · {Model.RmName}. The sample itself stays in the library.")" />
+
+<form method="post" asp-action="DiscardPieces" asp-route-id="@Model.Id" class="bee-form">
+  <input type="hidden" asp-for="RowVersion" />
+
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+  <form-section title="Pieces">
+    @if (Model.InStock.Count == 0)
+    {
+      <p class="col-12 mb-0 text-muted">No pieces are in stock. Checked-out pieces must be returned before they can be discarded.</p>
+    }
+    else
+    {
+      <bee-field asp-for="PieceNumbers" asp-items="Model.InStock" placeholder="Search pieces" col="col-12" />
+    }
+    <bee-field asp-for="Reason" />
+  </form-section>
+
+  <form-actions save-text="Discard pieces" pending-text="Discarding…" cancel-url="@Url.Action("Details", new { id = Model.Id, tab = "stock" })" />
+</form>
