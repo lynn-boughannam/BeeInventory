@@ -49,6 +49,12 @@ public interface ISampleService
     /// <summary>Discards in-stock pieces with a reason. Checked-out pieces must be returned first.</summary>
     Task<Result> DiscardPiecesAsync(DiscardPiecesCommand command, CancellationToken ct);
 
+    /// <summary>
+    /// Moves a shelved sample to another cell with a reason, recorded in its location history and transactions
+    /// (location rule 4). Fails on a discarded or unshelved sample, the same cell, or a full or taken place.
+    /// </summary>
+    Task<Result> MoveAsync(MoveSampleCommand command, CancellationToken ct);
+
     /// <summary>The people pieces can be checked out to, by name.</summary>
     Task<IReadOnlyList<string>> GetFormulatorsAsync(CancellationToken ct);
 

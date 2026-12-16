@@ -1,0 +1,16 @@
+@model SampleMoveViewModel
+<page-header title="Move sample" record="@Model.Code" subtitle="@($"{Model.Code} · {Model.RmName} · now in {Model.CurrentLocation}")" />
+
+<form method="post" asp-action="Move" asp-route-id="@Model.Id" class="bee-form">
+  <input type="hidden" asp-for="RowVersion" />
+
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+  <form-section title="New place">
+    <bee-field asp-for="ShelfLocation" asp-items="Model.ShelfOptions" option-label="Choose a cell…" />
+    <p class="col-12 text-muted mb-0">@Model.ShelfHint</p>
+    <bee-field asp-for="Reason" />
+  </form-section>
+
+  <form-actions save-text="Move sample" pending-text="Moving…" cancel-url="@Url.Action("Details", new { id = Model.Id, tab = "locations" })" />
+</form>

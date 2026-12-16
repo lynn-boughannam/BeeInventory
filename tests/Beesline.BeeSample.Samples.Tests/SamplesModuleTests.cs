@@ -17,6 +17,7 @@ public class SamplesModuleTests
         services.AddSamplesModule(new StubConfiguration(new() { [SamplesModule.UseFakeDataKey] = "true" }));
 
         services.ShouldContain(d => d.ServiceType == typeof(ISampleService) && d.ImplementationType == typeof(FakeSampleService));
+        services.ShouldContain(d => d.ServiceType == typeof(Application.Locations.IRackService) && d.ImplementationType == typeof(Application.Locations.FakeRackService));
         services.ShouldContain(d => d.ServiceType == typeof(IRequestService) && d.ImplementationType == typeof(FakeRequestService));
         services.Count(d => d.ServiceType == typeof(PolicyDefinition)).ShouldBe(3);
     }

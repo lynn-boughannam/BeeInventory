@@ -161,25 +161,36 @@ public static class SampleViewModelMappings
     /// "G3 · Wax · 2 of 6 used, goes in G3-2". The value is the cell; the service puts the sample in that cell's
     /// next free place. With <paramref name="preselect"/>, the shelf plan's suggestion is chosen; it stays editable.
     /// </summary>
-    public static SampleReceiveViewModel WithShelfChoices(this SampleReceiveViewModel model, ShelfChoicesDto choices, bool preselect)
+    /// <summary>
+    /// Fills the shelf list and hint. With <paramref name="moving"/>, the sample's current cell is left out of the
+    /// list (a move goes to another cell) and never suggested; when the shelf plan's suggestion is that cell, the
+    /// hint says the sample is already in its zone.
+    /// </summary>
+    public static T WithShelfChoices<T>(this T model, ShelfChoicesDto choices, bool preselect, bool moving = false)
+        where T : IShelfChoiceForm
     {
         ArgumentNullException.ThrowIfNull(model);
         ArgumentNullException.ThrowIfNull(choices);
-        if (preselect && choices.Suggested is not null)
+        var currentCell = moving ? choices.CurrentCell : null;
+        var cells = choices.Cells.Where(c => c.Cell != currentCell).ToList();
+        var inPlace = currentCell is not null && choices.Suggested == currentCell;
+        var suggested = inPlace ? null : choices.Suggested;
+        if (preselect && suggested is not null)
         {
-            model.ShelfLocation = choices.Suggested;
+            model.ShelfLocation = suggested;
         }
 
-        var groups = choices.Cells
+        var groups = cells
             .GroupBy(c => c.Cell[0])
             .ToDictionary(g => g.Key, g => new SelectListGroup { Name = GroupName(g.Key, g) });
-        model.ShelfOptions = [.. choices.Cells.Select(c => new SelectListItem(OptionText(c, c.Cell == choices.Suggested), c.Cell)
+        model.ShelfOptions = [.. cells.Select(c => new SelectListItem(OptionText(c, c.Cell == suggested), c.Cell)
         {
             Group = groups[c.Cell[0]],
         })];
-        model.ShelfHint = (choices.Zone, choices.Suggested) switch
+        model.ShelfHint = (choices.Zone, suggested) switch
         {
             (null, _) => "The shelf plan has no zone for this sample. Choose a cell.",
+            (_, null) when inPlace => $"It is already in its {choices.Zone} zone ({choices.ZoneRange}). Choose any other cell.",
             (_, null) => $"The {choices.Zone} zone ({choices.ZoneRange}) is full. Choose another cell.",
             _ => $"Suggested by the shelf plan: {choices.Zone} zone ({choices.ZoneRange}). Choose another cell if the sample goes elsewhere.",
         };
