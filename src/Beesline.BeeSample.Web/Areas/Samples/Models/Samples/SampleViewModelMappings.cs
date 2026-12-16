@@ -32,10 +32,19 @@ public static class SampleViewModelMappings
             dto.RemainingGrams == 0,
             BeeFormat.Date(dto.ReceivedOn),
             BeeFormat.Date(dto.ExpiresOn),
-            dto.IsDiscarded);
+            dto.IsDiscarded,
+            ExpiredText(dto.ExpiredPieces));
     }
 
-    public static SampleDetailsViewModel ToDetailsViewModel(this SampleDetailsDto dto, bool canManage)
+    /// <summary>"1 piece expired", "3 pieces expired", or null when none has.</summary>
+    public static string? ExpiredText(int count) => count switch
+    {
+        0 => null,
+        1 => "1 piece expired",
+        _ => string.Create(CultureInfo.InvariantCulture, $"{count} pieces expired"),
+    };
+
+    public static SampleDetailsViewModel ToDetailsViewModel(this SampleDetailsDto dto, bool canManage, DateOnly today)
     {
         ArgumentNullException.ThrowIfNull(dto);
         var live = dto.Pieces.Count(p => p.State is PieceState.InStock or PieceState.CheckedOut);
@@ -63,12 +72,13 @@ public static class SampleViewModelMappings
             Received = BeeFormat.Date(dto.FirstReceivedOn),
             LastReceived = BeeFormat.Date(dto.LastReceivedOn),
             Expires = BeeFormat.Date(dto.ExpiresOn),
+            Expired = ExpiredText(dto.ExpiredPieces(today)),
             StockSummary = dto.Pieces.Count == 0
                 ? "Nothing received yet. Deliveries are recorded when stock arrives."
                 : $"Received in total: {BeeFormat.Weight(dto.Pieces.Sum(p => p.ReceivedGrams))} {dto.UnitOfMeasure} in {Pieces(dto.Pieces.Count)}. "
                     + $"Remaining: {BeeFormat.Weight(dto.RemainingGrams)} {dto.UnitOfMeasure} across {Pieces(live)} in stock or checked out.",
             Ingredients = [.. dto.Ingredients.Select(i => new SampleIngredientRow(i.IngredientId, i.Code, i.InciName))],
-            Pieces = OnePage(dto.Pieces.Select(ToPieceRow)),
+            Pieces = OnePage(dto.Pieces.Select(p => ToPieceRow(p, canManage && dto.Status == SampleStatus.Active, today))),
             Transactions = OnePage(dto.Transactions.Select(t => new SampleTransactionRow(
                 BeeFormat.Date(t.On), t.Kind, BeeFormat.Weight(t.Grams), t.Description, t.LoggedBy))),
             Locations = OnePage(dto.Locations.Select(l => new SampleLocationRow(
@@ -77,6 +87,7 @@ public static class SampleViewModelMappings
             CanManage = canManage,
             CanDelete = canManage && !dto.HasHistory,
             CanReceive = canManage && dto.Status == SampleStatus.Active,
+            CanDiscardPieces = canManage && dto.Status == SampleStatus.Active && dto.Pieces.Any(p => p.State == PieceState.InStock),
         };
     }
 
@@ -242,7 +253,7 @@ public static class SampleViewModelMappings
     private static string CategoryText(SampleCategory category, FragranceOrientation? orientation) =>
         orientation is null ? BeeFormat.Display(category)! : $"{BeeFormat.Display(category)} · {BeeFormat.Display(orientation)}";
 
-    private static SamplePieceRow ToPieceRow(SamplePieceDto p)
+    private static SamplePieceRow ToPieceRow(SamplePieceDto p, bool canAct, DateOnly today)
     {
         var (state, tone) = p.State switch
         {
@@ -261,7 +272,11 @@ public static class SampleViewModelMappings
             BeeFormat.Weight(p.RemainingGrams),
             state,
             tone,
-            p.HeldBy ?? BeeFormat.Missing);
+            p.HeldBy is null ? BeeFormat.Missing : $"{p.HeldBy} since {BeeFormat.Date(p.HeldSince)}",
+            p.Number,
+            canAct && p.State == PieceState.InStock,
+            canAct && p.State == PieceState.CheckedOut,
+            p.State is PieceState.InStock or PieceState.CheckedOut && p.ExpiresOn < today);
     }
 
     /// <summary>A weight that isn't a number becomes 0, which the service refuses with a clear message.</summary>
@@ -282,7 +297,7 @@ public static class SampleViewModelMappings
         [.. items.Select(i => new SelectListItem(i.Name, i.Id.ToString(CultureInfo.InvariantCulture)))];
 
     /// <summary>A tampered or missing token gives an empty one, which the service treats as "changed by someone else".</summary>
-    private static byte[] DecodeRowVersion(string? value)
+    internal static byte[] DecodeRowVersion(string? value)
     {
         if (string.IsNullOrEmpty(value))
         {

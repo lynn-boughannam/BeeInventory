@@ -7,7 +7,7 @@
   <bee-column title="Supplier" sort="@SampleListQuery.SortBySupplier" />
   <bee-column title="Remaining (g)" sort="@SampleListQuery.SortByRemaining" numeric="true" />
   <bee-column title="Received" sort="@SampleListQuery.SortByReceived" />
-  <bee-column title="Expires" sort="@SampleListQuery.SortByExpires" />
+  <bee-column title="Earliest expiry" sort="@SampleListQuery.SortByExpires" />
   <bee-rows>
     @foreach (var row in Model.Items.Items)
     {
@@ -28,7 +28,13 @@
         <td>@row.Supplier</td>
         <td class="bee-num">@row.Remaining</td>
         <td>@row.Received</td>
-        <td>@row.Expires</td>
+        <td>
+          @row.Expires
+          @if (row.Expired is not null)
+          {
+            <status-badge status="@row.Expired" tone="Danger" />
+          }
+        </td>
       </tr>
     }
   </bee-rows>

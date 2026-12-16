@@ -48,7 +48,11 @@ public sealed class SampleDetailsViewModel
     /// <summary>The latest delivery; the first reception date is kept (D3, proposed).</summary>
     public required string LastReceived { get; init; }
 
+    /// <summary>The earliest expiry of the pieces in stock or checked out; each delivery has its own.</summary>
     public required string Expires { get; init; }
+
+    /// <summary>"3 pieces expired", or null when no piece in stock or out is past its expiry.</summary>
+    public string? Expired { get; init; }
 
     /// <summary>"68.40 g across 3 pieces in stock or checked out."</summary>
     public required string StockSummary { get; init; }
@@ -70,6 +74,9 @@ public sealed class SampleDetailsViewModel
     /// <summary>The user may receive a delivery: an active sample and the Manage permission.</summary>
     public bool CanReceive { get; init; }
 
+    /// <summary>The Admin can discard pieces: the sample is active and has pieces in stock.</summary>
+    public bool CanDiscardPieces { get; init; }
+
     /// <summary>Nothing has happened to the sample, so it can be deleted permanently (sample rule 7).</summary>
     public bool CanDelete { get; init; }
 }
@@ -86,7 +93,11 @@ public sealed record SamplePieceRow(
     string RemainingGrams,
     string State,
     BadgeTone Tone,
-    string HeldBy);
+    string HeldBy,
+    int Piece = 0,
+    bool CanCheckOut = false,
+    bool CanReturn = false,
+    bool IsExpired = false);
 
 public sealed record SampleTransactionRow(string On, string Kind, string Grams, string Description, string LoggedBy);
 

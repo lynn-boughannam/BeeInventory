@@ -35,6 +35,23 @@ public interface ISampleService
     /// </summary>
     Task<ShelfChoicesDto> GetShelfChoicesAsync(int sampleId, CancellationToken ct);
 
+    /// <summary>
+    /// Checks an in-stock piece out to a formulator. Stock doesn't drop until usage is logged (receiving rule 5).
+    /// Fails on a piece that isn't in stock, a future date, or an expired piece without a reason.
+    /// </summary>
+    Task<Result> CheckOutAsync(CheckOutPieceCommand command, CancellationToken ct);
+
+    /// <summary>
+    /// Takes a checked-out piece back with the grams used. It goes back in stock, or is depleted when nothing is left.
+    /// </summary>
+    Task<Result> ReturnAsync(ReturnPieceCommand command, CancellationToken ct);
+
+    /// <summary>Discards in-stock pieces with a reason. Checked-out pieces must be returned first.</summary>
+    Task<Result> DiscardPiecesAsync(DiscardPiecesCommand command, CancellationToken ct);
+
+    /// <summary>The people pieces can be checked out to, by name.</summary>
+    Task<IReadOnlyList<string>> GetFormulatorsAsync(CancellationToken ct);
+
     /// <summary>Needs a reason of 1–500 characters. Fails while pieces are out with a formulator (sample rule 6).</summary>
     Task<Result> DiscardAsync(int id, string reason, CancellationToken ct);
 

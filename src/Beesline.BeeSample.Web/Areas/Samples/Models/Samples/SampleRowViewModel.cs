@@ -11,4 +11,5 @@ public sealed record SampleRowViewModel(
     bool IsZeroStock,
     string Received,
     string Expires,
-    bool IsDiscarded);
+    bool IsDiscarded,
+    string? Expired = null);

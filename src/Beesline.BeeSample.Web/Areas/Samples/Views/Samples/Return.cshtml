@@ -1,0 +1,21 @@
+@model SampleReturnViewModel
+<page-header title="Log a return" record="@Model.Code" subtitle="@($"{Model.Code} · {Model.RmName}")" />
+
+<form method="post" asp-action="Return" asp-route-id="@Model.Id" class="bee-form">
+  <input type="hidden" asp-for="RowVersion" />
+  <input type="hidden" asp-for="Piece" />
+
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+  <form-section title="Piece">
+    <p class="col-12 mb-0">@Model.PieceSummary</p>
+  </form-section>
+
+  <form-section title="Return">
+    <bee-field asp-for="ReturnedOn" />
+    <bee-field asp-for="UsedGrams" />
+    <p class="col-12 form-text mb-0" data-bee-after-return data-remaining="@Model.RemainingGrams.ToString(System.Globalization.CultureInfo.InvariantCulture)" aria-live="polite"></p>
+  </form-section>
+
+  <form-actions save-text="Log return" pending-text="Logging…" cancel-url="@Url.Action("Details", new { id = Model.Id, tab = "stock" })" />
+</form>

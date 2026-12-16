@@ -180,6 +180,30 @@
     update();
   });
 
+  // Log a return: what the piece will have left, and whether it goes back in stock or is depleted.
+  document.querySelectorAll('[data-bee-after-return]').forEach((output) => {
+    const used = output.closest('form').querySelector('[name="UsedGrams"]');
+    const remaining = Math.round(parseFloat(output.dataset.remaining) * 100);
+    const grams = (cents) => `${(cents / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} g`;
+    const update = () => {
+      output.classList.remove('text-success', 'text-danger');
+      const cents = Math.round(parseFloat(used.value) * 100);
+      if (used.value.trim() === '' || Number.isNaN(cents)) {
+        output.textContent = `The piece has ${grams(remaining)} left. Enter 0 if it came back untouched.`;
+      } else if (cents < 0 || cents > remaining) {
+        output.textContent = `Enter 0 up to ${grams(remaining)}, what the piece had left.`;
+        output.classList.add('text-danger');
+      } else if (cents === remaining) {
+        output.textContent = 'Nothing will be left: the piece will be depleted.';
+      } else {
+        output.textContent = `${grams(remaining - cents)} will be left. The piece goes back in stock.`;
+        output.classList.add('text-success');
+      }
+    };
+    used.addEventListener('input', update);
+    update();
+  });
+
   // Toasts from TempData (after a redirect).
   document.querySelectorAll('.toast[data-autoshow]').forEach((toast) => {
     window.bootstrap.Toast.getOrCreateInstance(toast).show();
