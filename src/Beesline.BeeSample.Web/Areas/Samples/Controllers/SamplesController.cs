@@ -92,6 +92,54 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
         return View(model.WithLookups(await samples.GetLookupsAsync(ct)));
     }
 
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Receive(int id, CancellationToken ct)
+    {
+        var result = await samples.GetAsync(id, ct);
+        return result.IsSuccess ? await ShowReceiveAsync(result.Value.ToReceiveViewModel(), preselect: true, ct) : NotFound();
+    }
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Receive(int id, SampleReceiveViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        if (ModelState.IsValid)
+        {
+            var result = await samples.ReceiveAsync(model.ToReceiveCommand(id), ct);
+            if (result.IsSuccess)
+            {
+                TempData.Success($"{BeeFormat.Weight(model.QuantityGrams)} g received for {model.Code} in {model.PieceCount} pieces.");
+                return RedirectToAction(nameof(Details), new { id, tab = "stock" });
+            }
+
+            if (IsNotFound(result))
+            {
+                return NotFound();
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        model.Id = id;
+        return await ShowReceiveAsync(model, preselect: false, ct);
+    }
+
+    /// <summary>
+    /// The shelf list is only needed on a sample's first delivery. The shelf plan's suggestion is chosen when
+    /// the form opens; after a failed save the user's own choice is kept.
+    /// </summary>
+    private async Task<IActionResult> ShowReceiveAsync(SampleReceiveViewModel model, bool preselect, CancellationToken ct)
+    {
+        if (model.NeedsShelfLocation)
+        {
+            model.WithShelfChoices(await samples.GetShelfChoicesAsync(model.Id, ct), preselect);
+        }
+
+        return View(nameof(Receive), model);
+    }
+
     [HttpPost]
     [Authorize(Policy = SamplesPolicies.Manage)]
     public async Task<IActionResult> Discard(int id, string? reason, CancellationToken ct) =>

@@ -11,6 +11,8 @@ namespace Beesline.BeeSample.Web.Areas.Samples.Models.Samples;
 /// <summary>DTO → view model and view model → command, written out by hand (AI_GUIDELINES §7).</summary>
 public static class SampleViewModelMappings
 {
+    private static readonly char[] _weightSeparators = ['\r', '\n', ' ', '\t', ';'];
+
     public static PagedResult<SampleRowViewModel> ToRows(this PagedResult<SampleListItemDto> result)
     {
         ArgumentNullException.ThrowIfNull(result);
@@ -59,6 +61,7 @@ public static class SampleViewModelMappings
             NetWeight = dto.NetWeightGrams is null ? null : $"{BeeFormat.Weight(dto.NetWeightGrams)} {dto.UnitOfMeasure}",
             ShelfLocation = dto.ShelfLocation,
             Received = BeeFormat.Date(dto.FirstReceivedOn),
+            LastReceived = BeeFormat.Date(dto.LastReceivedOn),
             Expires = BeeFormat.Date(dto.ExpiresOn),
             StockSummary = dto.Pieces.Count == 0
                 ? "Nothing received yet. Deliveries are recorded when stock arrives."
@@ -72,6 +75,7 @@ public static class SampleViewModelMappings
             Audit = dto.Audit,
             CanManage = canManage,
             CanDelete = canManage && !dto.HasHistory,
+            CanReceive = canManage && dto.Status == SampleStatus.Active,
         };
     }
 
@@ -96,6 +100,82 @@ public static class SampleViewModelMappings
             NetWeightGrams = dto.NetWeightGrams,
             IngredientIds = [.. dto.Ingredients.Select(i => i.IngredientId)],
         };
+    }
+
+    public static SampleReceiveViewModel ToReceiveViewModel(this SampleDetailsDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        return new SampleReceiveViewModel
+        {
+            Id = dto.Id,
+            Code = dto.Code,
+            RmName = dto.RmName,
+            NeedsShelfLocation = dto.ShelfLocation is null,
+            RowVersion = Convert.ToBase64String(dto.RowVersion),
+        };
+    }
+
+    /// <summary>Only called with a valid model. Piece weights are split on lines, spaces and semicolons.</summary>
+    public static ReceiveDeliveryCommand ToReceiveCommand(this SampleReceiveViewModel model, int id)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        return new ReceiveDeliveryCommand
+        {
+            SampleId = id,
+            RowVersion = DecodeRowVersion(model.RowVersion),
+            ReceivedOn = model.ReceivedOn.GetValueOrDefault(),
+            ExpiresOn = model.ExpiresOn.GetValueOrDefault(),
+            Batch = model.Batch ?? string.Empty,
+            QuantityGrams = model.QuantityGrams.GetValueOrDefault(),
+            PieceCount = model.PieceCount.GetValueOrDefault(),
+            PieceWeights = SplitWeights(model.PieceWeights),
+            ShelfLocation = model.NeedsShelfLocation ? model.ShelfLocation : null,
+        };
+    }
+
+    /// <summary>
+    /// One option per rack cell with room, grouped by letter with the zones it holds: "F1 · Organic · empty" or
+    /// "G3 · Wax · 2 of 6 used, goes in G3-2". The value is the cell; the service puts the sample in that cell's
+    /// next free place. With <paramref name="preselect"/>, the shelf plan's suggestion is chosen; it stays editable.
+    /// </summary>
+    public static SampleReceiveViewModel WithShelfChoices(this SampleReceiveViewModel model, ShelfChoicesDto choices, bool preselect)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(choices);
+        if (preselect && choices.Suggested is not null)
+        {
+            model.ShelfLocation = choices.Suggested;
+        }
+
+        var groups = choices.Cells
+            .GroupBy(c => c.Cell[0])
+            .ToDictionary(g => g.Key, g => new SelectListGroup { Name = GroupName(g.Key, g) });
+        model.ShelfOptions = [.. choices.Cells.Select(c => new SelectListItem(OptionText(c, c.Cell == choices.Suggested), c.Cell)
+        {
+            Group = groups[c.Cell[0]],
+        })];
+        model.ShelfHint = (choices.Zone, choices.Suggested) switch
+        {
+            (null, _) => "The shelf plan has no zone for this sample. Choose a cell.",
+            (_, null) => $"The {choices.Zone} zone ({choices.ZoneRange}) is full. Choose another cell.",
+            _ => $"Suggested by the shelf plan: {choices.Zone} zone ({choices.ZoneRange}). Choose another cell if the sample goes elsewhere.",
+        };
+        return model;
+    }
+
+    private static string GroupName(char letter, IEnumerable<ShelfCellDto> cells)
+    {
+        var zones = cells.Select(c => c.Zone).OfType<string>().Distinct().ToList();
+        return zones.Count == 0 ? $"Letter {letter}" : $"Letter {letter} — {string.Join(", ", zones)}";
+    }
+
+    private static string OptionText(ShelfCellDto cell, bool suggested)
+    {
+        var room = cell.Used == 0
+            ? "empty"
+            : string.Create(CultureInfo.InvariantCulture, $"{cell.Used} of {cell.Capacity} used, goes in {cell.NextPlace}");
+        var zone = cell.Zone is null ? "not in the plan" : cell.Zone;
+        return $"{cell.Cell} · {zone} · {room}{(suggested ? " (suggested)" : string.Empty)}";
     }
 
     /// <summary>Fills the pick lists, which are not posted back with the form.</summary>
@@ -180,6 +260,13 @@ public static class SampleViewModelMappings
             tone,
             p.HeldBy ?? BeeFormat.Missing);
     }
+
+    /// <summary>A weight that isn't a number becomes 0, which the service refuses with a clear message.</summary>
+    private static List<decimal> SplitWeights(string? text) =>
+        string.IsNullOrWhiteSpace(text)
+            ? []
+            : [.. text.Split(_weightSeparators, StringSplitOptions.RemoveEmptyEntries)
+                .Select(w => decimal.TryParse(w, NumberStyles.Number, CultureInfo.InvariantCulture, out var grams) ? grams : 0m)];
 
     /// <summary>All rows as a single page, so a short read-only table can use &lt;bee-grid&gt;.</summary>
     private static PagedResult<T> OnePage<T>(IEnumerable<T> rows)

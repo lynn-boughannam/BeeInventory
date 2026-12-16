@@ -5,6 +5,7 @@
     @if (!Model.IsDiscarded)
     {
       <page-action asp-action="Edit" asp-route-id="@Model.Id" primary="true">Edit sample</page-action>
+      <page-action asp-action="Receive" asp-route-id="@Model.Id">Receive delivery</page-action>
       <confirm-button url="@Url.Action("Discard", new { id = Model.Id })"
                       confirm-title="@($"Discard {Model.Code}?")"
                       confirm-message="It leaves the library but keeps all its history. Pieces still out with a formulator must be returned first. You can restore it later."
@@ -55,6 +56,7 @@
         <detail-item label="Net weight" value="@Model.NetWeight" />
         <detail-item label="Shelf location" value="@Model.ShelfLocation" />
         <detail-item label="First received" value="@Model.Received" />
+        <detail-item label="Last received" value="@Model.LastReceived" />
         <detail-item label="Expires" value="@Model.Expires" />
       </dl>
     </detail-tab>

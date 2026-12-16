@@ -197,6 +197,67 @@ public sealed class SamplesPagesTests
     }
 
     [Fact]
+    public async Task Receive_FirstDelivery_ShowsTheShelfFieldThenGoesToStockWithAToast()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+        var form = await client.GetStringAsync($"{List}/Receive/18", Ct);
+        form.ShouldContain("Shelf location");
+        form.ShouldContain("<select");
+        form.ShouldContain("<optgroup label=\"Letter G");
+        form.ShouldContain("<option value=\"G1\">");
+        form.ShouldContain("<option selected=\"selected\" value=\"F1\">");
+        form.ShouldContain("Suggested by the shelf plan: Organic zone");
+
+        using var response = await PostFormAsync(client, $"{List}/Receive/18", ReceiveForm(form, shelf: "H5"), $"{List}/Receive/18");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+        response.Headers.Location!.OriginalString.ShouldBe($"{List}/Details/18?tab=stock");
+        var details = await client.GetStringAsync(response.Headers.Location.OriginalString, Ct);
+        details.ShouldContain("100.00 g received for SL-0118 in 3 pieces.");
+        details.ShouldContain("33.34");
+    }
+
+    [Fact]
+    public async Task Receive_ExistingSample_HasNoShelfField()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var form = await client.GetStringAsync($"{List}/Receive/7", Ct);
+
+        form.ShouldContain("Receive delivery");
+        form.ShouldNotContain("name=\"ShelfLocation\"");
+    }
+
+    [Fact]
+    public async Task Receive_WeightsThatDontAddUp_StaysOnTheFormWithTheReason()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+        var page = await client.GetStringAsync($"{List}/Receive/7", Ct);
+        var form = ReceiveForm(page, shelf: null);
+        form.Add(new("PieceWeights", "50\n49.99"));
+        form[form.FindIndex(f => f.Key == "PieceCount")] = new("PieceCount", "2");
+
+        using var response = await PostFormAsync(client, $"{List}/Receive/7", form, $"{List}/Receive/7");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await response.Content.ReadAsStringAsync(Ct)).ShouldContain("The piece weights add up to 99.99 g, not 100.00 g.");
+    }
+
+    [Fact]
+    public async Task Receive_Formulator_IsForbidden()
+    {
+        await using var factory = new WebFactory { SignedInAs = "formulator" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        using var response = await client.GetAsync($"{List}/Receive/7", Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
+    [Fact]
     public async Task Delete_SampleWithoutHistory_GoesToTheLibrary()
     {
         await using var factory = new WebFactory { SignedInAs = "admin" };
@@ -233,6 +294,32 @@ public sealed class SamplesPagesTests
         new("IngredientIds", "1"),
         new("IngredientIds", "2"),
     ];
+
+    /// <summary>A 100 g delivery in 3 pieces, with the hidden fields copied from the rendered Receive page.</summary>
+    private static List<KeyValuePair<string, string>> ReceiveForm(string page, string? shelf)
+    {
+        List<KeyValuePair<string, string>> form =
+        [
+            new("ReceivedOn", "2026-12-14"),
+            new("ExpiresOn", "2027-12-31"),
+            new("Batch", "B-TEST-1"),
+            new("QuantityGrams", "100"),
+            new("PieceCount", "3"),
+        ];
+        foreach (var hidden in new[] { "RowVersion", "Code", "RmName", "NeedsShelfLocation" })
+        {
+            var match = System.Text.RegularExpressions.Regex.Match(page, $"name=\"{hidden}\" value=\"([^\"]*)\"");
+            match.Success.ShouldBeTrue($"The Receive page has no hidden {hidden}.");
+            form.Add(new(hidden, WebUtility.HtmlDecode(match.Groups[1].Value)));
+        }
+
+        if (shelf is not null)
+        {
+            form.Add(new("ShelfLocation", shelf));
+        }
+
+        return form;
+    }
 
     /// <summary>Posts a form with the antiforgery token (and its cookie) taken from <paramref name="tokenPage"/>.</summary>
     private static async Task<HttpResponseMessage> PostFormAsync(
