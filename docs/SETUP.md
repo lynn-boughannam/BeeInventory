@@ -58,11 +58,15 @@ commands again whenever you pull someone else's migration:
 
 ```powershell
 dotnet ef database update --context MasterDataDbContext --project src/Modules/MasterData/Beesline.BeeSample.MasterData --startup-project src/Beesline.BeeSample.Web
+dotnet ef database update --context IngredientsDbContext --project src/Modules/Ingredients/Beesline.BeeSample.Ingredients --startup-project src/Beesline.BeeSample.Web
 ```
 
 To have something to look at, open http://localhost:5180/Dev/SampleData once the app runs and click
 **Add sample data**. It fills empty tables in your local database with invented data, and skips any
 module that already has data.
+
+To click through the Ingredient List without a database, set `Modules:Ingredients:UseFakeData` to `true`
+in `appsettings.Development.json`. The app then serves the prototype's invented ingredients from memory.
 
 ## 4. Run the app
 

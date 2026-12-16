@@ -45,6 +45,13 @@ public sealed partial class WebFactory : WebApplicationFactory<Program>
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(EnvironmentName);
+
+        // Page tests need no database: in Development the Ingredients module serves its invented data. The
+        // database service is tested in IntegrationTests. (Other environments refuse invented data.)
+        if (EnvironmentName == "Development")
+        {
+            builder.UseSetting("Modules:Ingredients:UseFakeData", "true");
+        }
         builder.UseSetting("AzureAd:TenantId", EntraConfigured ? "00000000-0000-0000-0000-000000000001" : string.Empty);
         builder.UseSetting("AzureAd:ClientId", EntraConfigured ? "00000000-0000-0000-0000-000000000002" : string.Empty);
         builder.ConfigureServices(services => services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter(RemoteIp)));

@@ -34,7 +34,7 @@ public sealed class IngredientsController(IIngredientService ingredients, IAutho
     [HttpGet]
     [Authorize(Policy = IngredientsPolicies.Edit)]
     public async Task<IActionResult> Create(CancellationToken ct) =>
-        View(new IngredientFormViewModel().WithLookups(await ingredients.GetLookupsAsync(ct)));
+        View(new IngredientFormViewModel().WithLookups(await ingredients.GetLookupsAsync(null, null, ct)));
 
     [HttpPost]
     [Authorize(Policy = IngredientsPolicies.Edit)]
@@ -53,7 +53,7 @@ public sealed class IngredientsController(IIngredientService ingredients, IAutho
             ModelState.AddResult(result);
         }
 
-        return View(model.WithLookups(await ingredients.GetLookupsAsync(ct)));
+        return View(model.WithLookups(await ingredients.GetLookupsAsync(model.ChemicalFamilyId, model.RegulatoryFunctionId, ct)));
     }
 
     [HttpGet]
@@ -62,7 +62,8 @@ public sealed class IngredientsController(IIngredientService ingredients, IAutho
     {
         var result = await ingredients.GetAsync(id, ct);
         return result.IsSuccess
-            ? View(result.Value.ToFormViewModel().WithLookups(await ingredients.GetLookupsAsync(ct)))
+            ? View(result.Value.ToFormViewModel().WithLookups(
+                await ingredients.GetLookupsAsync(result.Value.ChemicalFamilyId, result.Value.RegulatoryFunctionId, ct)))
             : NotFound();
     }
 
@@ -89,7 +90,7 @@ public sealed class IngredientsController(IIngredientService ingredients, IAutho
         }
 
         model.Id = id;
-        return View(model.WithLookups(await ingredients.GetLookupsAsync(ct)));
+        return View(model.WithLookups(await ingredients.GetLookupsAsync(model.ChemicalFamilyId, model.RegulatoryFunctionId, ct)));
     }
 
     [HttpPost]

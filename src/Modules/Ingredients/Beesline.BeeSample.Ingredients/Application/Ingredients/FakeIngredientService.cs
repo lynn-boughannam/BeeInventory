@@ -9,7 +9,7 @@ using Microsoft.Extensions.Logging;
 namespace Beesline.BeeSample.Ingredients.Application.Ingredients;
 
 /// <summary>
-/// Stage A (FEATURE_STANDARD §7): invented ingredients held in memory, so the screens can be clicked through
+/// Stage A (FEATURE_STANDARD §7), kept for demos and Web tests: invented ingredients held in memory, so the screens can be clicked through
 /// before the database exists. Filters, sorting, paging and the business rules the screens show (duplicate
 /// names, incomplete flag, in-use check, concurrency) behave as the real service will. All data is invented.
 /// Changes last until the app restarts.
@@ -51,7 +51,7 @@ internal sealed class FakeIngredientService(
             ? Result<IngredientDetailsDto>.Success(ingredient)
             : Result<IngredientDetailsDto>.Failure(NotFound()));
 
-    public Task<IngredientLookupsDto> GetLookupsAsync(CancellationToken ct) =>
+    public Task<IngredientLookupsDto> GetLookupsAsync(int? chemicalFamilyId, int? regulatoryFunctionId, CancellationToken ct) =>
         Task.FromResult(new IngredientLookupsDto(SeedData.ChemicalFamilies, SeedData.RegulatoryFunctions));
 
     public Task<Result<int>> CreateAsync(CreateIngredientCommand command, CancellationToken ct)
@@ -178,8 +178,7 @@ internal sealed class FakeIngredientService(
         && IsBlank(i.HazardStatements) && i.YukaRating is null && i.InciBeautyRating is null && i.BeeslineRating is null;
 
     /// <summary>Ingredient rule 2: names are unique ignoring case and spacing.</summary>
-    internal static string NameKey(string name) =>
-        string.Concat(name.Where(c => !char.IsWhiteSpace(c))).ToUpperInvariant();
+    internal static string NameKey(string name) => Ingredient.KeyFor(name);
 
     private string UserName => currentUser.DisplayName ?? "Unknown user";
 
@@ -348,7 +347,7 @@ internal sealed class FakeIngredientService(
     }
 
     /// <summary>Invented sample data. No real ingredient, CAS number or dossier value.</summary>
-    private static class SeedData
+    internal static class SeedData
     {
         public static readonly IReadOnlyList<LookupItemDto> ChemicalFamilies = Lookups(
             "Aromatic esters", "Botanical extracts", "Esters", "Fatty alcohols", "Glycerides",

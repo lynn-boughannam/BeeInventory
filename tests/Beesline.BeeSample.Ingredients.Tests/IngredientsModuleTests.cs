@@ -1,5 +1,7 @@
 using Beesline.BeeSample.Ingredients.Application.Ingredients;
+using Beesline.BeeSample.SharedKernel.Persistence;
 using Beesline.BeeSample.SharedKernel.Security;
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Primitives;
@@ -20,16 +22,17 @@ public class IngredientsModuleTests
     }
 
     [Fact]
-    public void AddIngredientsModule_UseFakeDataOff_ServiceFailsWithExplanationWhenUsed()
+    public void AddIngredientsModule_UseFakeDataOff_RegistersDatabaseServiceAndValidators()
     {
         var services = new ServiceCollection();
+
         services.AddIngredientsModule(new StubConfiguration([]));
-        using var provider = services.BuildServiceProvider();
-        using var scope = provider.CreateScope();
 
-        var error = Should.Throw<InvalidOperationException>(() => scope.ServiceProvider.GetRequiredService<IIngredientService>());
-
-        error.Message.ShouldContain(IngredientsModule.UseFakeDataKey);
+        services.ShouldContain(d => d.ServiceType == typeof(IIngredientService) && d.ImplementationType == typeof(IngredientService));
+        services.ShouldNotContain(d => d.ImplementationType == typeof(FakeIngredientService));
+        services.ShouldContain(d => d.ServiceType == typeof(IValidator<CreateIngredientCommand>));
+        services.ShouldContain(d => d.ServiceType == typeof(IValidator<UpdateIngredientCommand>));
+        services.ShouldContain(d => d.ServiceType == typeof(IDevSampleData));
     }
 
     [Fact]
