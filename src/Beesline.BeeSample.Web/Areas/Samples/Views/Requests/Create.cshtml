@@ -1,0 +1,20 @@
+@model RequestPieceViewModel
+<page-header title="Request a piece" record="@Model.Code" subtitle="@($"{Model.Code} · {Model.RmName}")" />
+
+<form method="post" asp-action="Create" class="bee-form">
+  <input type="hidden" asp-for="SampleId" />
+  <input type="hidden" asp-for="Piece" />
+
+  <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+  <form-section title="Piece">
+    <p class="col-12 mb-0">@Model.PieceSummary</p>
+    <p class="col-12 mb-0 text-muted">An Admin hands it over, or tells you why not. You can cancel the request until then.</p>
+  </form-section>
+
+  <form-section title="Request">
+    <bee-field asp-for="Purpose" col="col-12" />
+  </form-section>
+
+  <form-actions save-text="Send request" pending-text="Sending…" cancel-url="@Url.Action("Details", "Samples", new { id = Model.SampleId, tab = "stock" })" />
+</form>

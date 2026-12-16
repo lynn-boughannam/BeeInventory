@@ -1,4 +1,5 @@
 using System.Globalization;
+using Beesline.BeeSample.Samples.Application.Requests;
 using Beesline.BeeSample.Samples.Application.Samples;
 using Beesline.BeeSample.Samples.Domain;
 using Beesline.BeeSample.SharedKernel.Paging;
@@ -44,9 +45,16 @@ public static class SampleViewModelMappings
         _ => string.Create(CultureInfo.InvariantCulture, $"{count} pieces expired"),
     };
 
-    public static SampleDetailsViewModel ToDetailsViewModel(this SampleDetailsDto dto, bool canManage, DateOnly today)
+    /// <summary>
+    /// <paramref name="pending"/> are the pieces someone has asked for; <paramref name="canRequest"/> is true for a
+    /// formulator, who gets a Request button on each in-stock piece nobody has asked for yet.
+    /// </summary>
+    public static SampleDetailsViewModel ToDetailsViewModel(
+        this SampleDetailsDto dto, bool canManage, DateOnly today, IReadOnlyList<PendingRequestDto>? pending = null, bool canRequest = false)
     {
         ArgumentNullException.ThrowIfNull(dto);
+        var requested = (pending ?? []).ToDictionary(r => r.PieceNumber, r => r.RequestedBy);
+        var active = dto.Status == SampleStatus.Active;
         var live = dto.Pieces.Count(p => p.State is PieceState.InStock or PieceState.CheckedOut);
         return new SampleDetailsViewModel
         {
@@ -78,7 +86,8 @@ public static class SampleViewModelMappings
                 : $"Received in total: {BeeFormat.Weight(dto.Pieces.Sum(p => p.ReceivedGrams))} {dto.UnitOfMeasure} in {Pieces(dto.Pieces.Count)}. "
                     + $"Remaining: {BeeFormat.Weight(dto.RemainingGrams)} {dto.UnitOfMeasure} across {Pieces(live)} in stock or checked out.",
             Ingredients = [.. dto.Ingredients.Select(i => new SampleIngredientRow(i.IngredientId, i.Code, i.InciName))],
-            Pieces = OnePage(dto.Pieces.Select(p => ToPieceRow(p, canManage && dto.Status == SampleStatus.Active, today))),
+            Pieces = OnePage(dto.Pieces.Select(p => ToPieceRow(
+                p, canManage && active, today, requested.GetValueOrDefault(p.Number), canRequest && active, canManage))),
             Transactions = OnePage(dto.Transactions.Select(t => new SampleTransactionRow(
                 BeeFormat.Date(t.On), t.Kind, BeeFormat.Weight(t.Grams), t.Description, t.LoggedBy))),
             Locations = OnePage(dto.Locations.Select(l => new SampleLocationRow(
@@ -253,7 +262,7 @@ public static class SampleViewModelMappings
     private static string CategoryText(SampleCategory category, FragranceOrientation? orientation) =>
         orientation is null ? BeeFormat.Display(category)! : $"{BeeFormat.Display(category)} · {BeeFormat.Display(orientation)}";
 
-    private static SamplePieceRow ToPieceRow(SamplePieceDto p, bool canAct, DateOnly today)
+    private static SamplePieceRow ToPieceRow(SamplePieceDto p, bool canAct, DateOnly today, string? requestedBy, bool canRequest, bool seesWho)
     {
         var (state, tone) = p.State switch
         {
@@ -274,9 +283,11 @@ public static class SampleViewModelMappings
             tone,
             p.HeldBy is null ? BeeFormat.Missing : $"{p.HeldBy} since {BeeFormat.Date(p.HeldSince)}",
             p.Number,
-            canAct && p.State == PieceState.InStock,
+            canAct && p.State == PieceState.InStock && requestedBy is null,
             canAct && p.State == PieceState.CheckedOut,
-            p.State is PieceState.InStock or PieceState.CheckedOut && p.ExpiresOn < today);
+            p.State is PieceState.InStock or PieceState.CheckedOut && p.ExpiresOn < today,
+            canRequest && p.State == PieceState.InStock && requestedBy is null,
+            requestedBy is null ? null : seesWho ? $"Requested by {requestedBy}" : "Already requested");
     }
 
     /// <summary>A weight that isn't a number becomes 0, which the service refuses with a clear message.</summary>
