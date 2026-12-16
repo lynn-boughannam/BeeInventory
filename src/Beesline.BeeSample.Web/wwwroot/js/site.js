@@ -100,6 +100,86 @@
     });
   }
 
+  // <bee-field> checklist: the search box hides non-matching rows; the count follows the ticked boxes.
+  document.querySelectorAll('[data-bee-filter]').forEach((search) => {
+    const list = document.getElementById(search.dataset.beeFilter);
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      list.querySelectorAll('li').forEach((row) => {
+        row.hidden = query !== '' && !row.textContent.toLowerCase().includes(query);
+      });
+    });
+    // Enter in the search box filters; it must not submit the form.
+    search.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+      }
+    });
+  });
+  document.querySelectorAll('[data-bee-count]').forEach((count) => {
+    const list = document.getElementById(count.dataset.beeCount);
+    list.addEventListener('change', () => {
+      count.textContent = `${list.querySelectorAll('input:checked').length} selected`;
+    });
+  });
+
+  // Receive delivery: show how the pieces add up while the user types (the server checks it again on save).
+  document.querySelectorAll('[data-bee-weight-sum]').forEach((output) => {
+    const form = output.closest('form');
+    const quantity = form.querySelector('[name="QuantityGrams"]');
+    const pieces = form.querySelector('[name="PieceCount"]');
+    const weights = form.querySelector('[name="PieceWeights"]');
+    const grams = (value) => `${value.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} g`;
+    const toCents = (text) => Math.round(parseFloat(text) * 100);
+
+    const update = () => {
+      const total = toCents(quantity.value);
+      const count = parseInt(pieces.value, 10);
+      const typed = weights.value.split(/[\s;]+/).filter((w) => w !== '');
+      output.classList.remove('text-success', 'text-danger');
+
+      if (typed.length === 0) {
+        if (!(total > 0) || !(count >= 1)) {
+          output.textContent = 'Enter the quantity and the number of pieces to see how they split.';
+          return;
+        }
+        const each = Math.floor(total / count);
+        const last = total - each * (count - 1);
+        if (each < 1) {
+          output.textContent = 'That is less than 0.01 g per piece. Use fewer pieces.';
+          output.classList.add('text-danger');
+          return;
+        }
+        output.textContent = count === 1
+          ? `1 piece of ${grams(total / 100)}.`
+          : `Split equally: ${count} pieces of ${grams(each / 100)}${last === each ? '' : `, the last one ${grams(last / 100)}`}. Total ${grams(total / 100)}.`;
+        return;
+      }
+
+      const cents = typed.map(toCents);
+      const sum = cents.reduce((a, b) => a + (Number.isNaN(b) ? 0 : b), 0);
+      const parts = [`${typed.length} ${typed.length === 1 ? 'weight' : 'weights'}, total ${grams(sum / 100)}`];
+      if (total > 0) {
+        parts[0] += ` of ${grams(total / 100)}`;
+      }
+      const problems = [];
+      if (count >= 1 && typed.length !== count) {
+        problems.push(`enter ${count} weights, one per piece`);
+      }
+      if (total > 0 && sum !== total) {
+        const diff = Math.abs(total - sum) / 100;
+        problems.push(sum < total ? `${grams(diff)} short` : `${grams(diff)} over`);
+      }
+      output.textContent = problems.length === 0
+        ? `${parts[0]}. The pieces add up.`
+        : `${parts[0]}: ${problems.join(', ')}.`;
+      output.classList.add(problems.length === 0 ? 'text-success' : 'text-danger');
+    };
+
+    [quantity, pieces, weights].forEach((field) => field.addEventListener('input', update));
+    update();
+  });
+
   // Toasts from TempData (after a redirect).
   document.querySelectorAll('.toast[data-autoshow]').forEach((toast) => {
     window.bootstrap.Toast.getOrCreateInstance(toast).show();

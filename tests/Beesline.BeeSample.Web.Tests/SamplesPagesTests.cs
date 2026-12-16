@@ -169,6 +169,60 @@ public sealed class SamplesPagesTests
     }
 
     [Fact]
+    public async Task Create_Form_HasASearchableIngredientChecklist()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var form = await client.GetStringAsync($"{List}/Create", Ct);
+
+        form.ShouldContain("type=\"search\"");
+        form.ShouldContain("data-bee-filter=\"IngredientIds-list\"");
+        form.ShouldContain("name=\"IngredientIds\" type=\"checkbox\"");
+        form.ShouldContain("0 selected");
+        form.ShouldNotContain("multiple=\"multiple\"");
+    }
+
+    [Fact]
+    public async Task Create_InvalidPost_KeepsTheTickedIngredients()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+        var form = ValidForm();
+        form[form.FindIndex(f => f.Key == "Category")] = new("Category", "Fragrance");
+
+        using var response = await PostFormAsync(client, $"{List}/Create", form, $"{List}/Create");
+
+        var html = await response.Content.ReadAsStringAsync(Ct);
+        html.ShouldContain("2 selected");
+        html.ShouldContain("checked=\"checked\" class=\"form-check-input\" id=\"IngredientIds-0\"");
+    }
+
+    [Fact]
+    public async Task Edit_ExistingSample_TicksItsIngredients()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var form = await client.GetStringAsync($"{List}/Edit/7", Ct);
+
+        form.ShouldContain("checked=\"checked\"");
+        form.ShouldNotContain("0 selected");
+    }
+
+    [Fact]
+    public async Task Details_StockTab_ShowsTheTotalReceivedAndRemaining()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var details = await client.GetStringAsync($"{List}/Details/7?tab=stock", Ct);
+
+        details.ShouldContain("Received in total:");
+        details.ShouldContain("Remaining:");
+    }
+
+    [Fact]
     public async Task Discard_WithReason_GoesBackToDetailsAsDiscarded()
     {
         await using var factory = new WebFactory { SignedInAs = "admin" };
@@ -227,6 +281,7 @@ public sealed class SamplesPagesTests
         var form = await client.GetStringAsync($"{List}/Receive/7", Ct);
 
         form.ShouldContain("Receive delivery");
+        form.ShouldContain("data-bee-weight-sum");
         form.ShouldNotContain("name=\"ShelfLocation\"");
     }
 
