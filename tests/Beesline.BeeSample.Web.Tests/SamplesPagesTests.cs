@@ -203,6 +203,9 @@ public sealed class SamplesPagesTests
         using var client = factory.CreateNonRedirectingClient();
         var form = await client.GetStringAsync($"{List}/Receive/18", Ct);
         form.ShouldContain("Shelf location");
+        form.ShouldContain("<select");
+        form.ShouldContain("<optgroup label=\"Letter G\">");
+        form.ShouldContain("<option value=\"G1\">");
 
         using var response = await PostFormAsync(client, $"{List}/Receive/18", ReceiveForm(form, shelf: "H5"), $"{List}/Receive/18");
 

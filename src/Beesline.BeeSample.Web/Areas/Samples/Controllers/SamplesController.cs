@@ -97,7 +97,7 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
     public async Task<IActionResult> Receive(int id, CancellationToken ct)
     {
         var result = await samples.GetAsync(id, ct);
-        return result.IsSuccess ? View(result.Value.ToReceiveViewModel()) : NotFound();
+        return result.IsSuccess ? await ShowReceiveAsync(result.Value.ToReceiveViewModel(), ct) : NotFound();
     }
 
     [HttpPost]
@@ -123,7 +123,18 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
         }
 
         model.Id = id;
-        return View(model);
+        return await ShowReceiveAsync(model, ct);
+    }
+
+    /// <summary>The shelf list is only needed on a sample's first delivery.</summary>
+    private async Task<IActionResult> ShowReceiveAsync(SampleReceiveViewModel model, CancellationToken ct)
+    {
+        if (model.NeedsShelfLocation)
+        {
+            model.WithShelfOptions(await samples.GetFreeShelfCellsAsync(ct));
+        }
+
+        return View(nameof(Receive), model);
     }
 
     [HttpPost]

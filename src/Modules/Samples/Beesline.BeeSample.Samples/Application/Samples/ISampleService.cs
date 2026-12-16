@@ -29,6 +29,9 @@ public interface ISampleService
     /// </summary>
     Task<Result> ReceiveAsync(ReceiveDeliveryCommand command, CancellationToken ct);
 
+    /// <summary>The rack cells that can still take a sample, A1 to J5. Discarded samples don't use a place.</summary>
+    Task<IReadOnlyList<ShelfCellDto>> GetFreeShelfCellsAsync(CancellationToken ct);
+
     /// <summary>Needs a reason of 1–500 characters. Fails while pieces are out with a formulator (sample rule 6).</summary>
     Task<Result> DiscardAsync(int id, string reason, CancellationToken ct);
 

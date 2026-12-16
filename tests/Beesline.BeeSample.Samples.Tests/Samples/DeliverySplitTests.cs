@@ -86,6 +86,36 @@ public class DeliverySplitTests
     }
 
     [Fact]
+    public void CellsWithRoom_EmptyRack_OffersAllFiftyCellsEmpty()
+    {
+        var cells = ShelfAddress.CellsWithRoom([]).ToList();
+
+        cells.Count.ShouldBe(50);
+        cells[0].ShouldBe(new ShelfCellRoom(new('A', 1, null), 0, new('A', 1, null)));
+        cells[^1].Cell.ToString().ShouldBe("J5");
+    }
+
+    [Fact]
+    public void CellsWithRoom_CellInUse_ShowsUsedPlacesAndWhereTheNextGoes()
+    {
+        var g3 = ShelfAddress.CellsWithRoom([new('G', 3, null), new('G', 3, 1)]).Single(c => c.Cell.ToString() == "G3");
+
+        g3.Used.ShouldBe(2);
+        g3.Next.ToString().ShouldBe("G3-2");
+    }
+
+    [Fact]
+    public void CellsWithRoom_FullCell_IsLeftOut()
+    {
+        ShelfAddress[] full = [new('G', 3, null), .. Enumerable.Range(1, 5).Select(s => new ShelfAddress('G', 3, s))];
+
+        var cells = ShelfAddress.CellsWithRoom(full).ToList();
+
+        cells.Count.ShouldBe(49);
+        cells.ShouldNotContain(c => c.Cell.ToString() == "G3");
+    }
+
+    [Fact]
     public void PlaceAmong_ChosenSublevelTaken_IsRefused()
     {
         new ShelfAddress('G', 3, 2).PlaceAmong([new('G', 3, 2)]).ShouldBeNull();

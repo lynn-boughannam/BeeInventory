@@ -133,6 +133,28 @@ public static class SampleViewModelMappings
         };
     }
 
+    /// <summary>
+    /// One option per rack cell with room, grouped by letter: "G3 · empty" or "G3 · 2 of 6 used, goes in G3-2".
+    /// The value is the cell; the service puts the sample in that cell's next free place.
+    /// </summary>
+    public static SampleReceiveViewModel WithShelfOptions(this SampleReceiveViewModel model, IReadOnlyList<ShelfCellDto> cells)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(cells);
+        var groups = new Dictionary<char, SelectListGroup>();
+        model.ShelfOptions = [.. cells.Select(c => new SelectListItem(
+            c.Used == 0
+                ? $"{c.Cell} · empty"
+                : string.Create(CultureInfo.InvariantCulture, $"{c.Cell} · {c.Used} of {c.Capacity} used, goes in {c.NextPlace}"),
+            c.Cell)
+        {
+            Group = groups.TryGetValue(c.Cell[0], out var group)
+                ? group
+                : groups[c.Cell[0]] = new SelectListGroup { Name = $"Letter {c.Cell[0]}" },
+        })];
+        return model;
+    }
+
     /// <summary>Fills the pick lists, which are not posted back with the form.</summary>
     public static SampleFormViewModel WithLookups(this SampleFormViewModel model, SampleLookupsDto lookups)
     {

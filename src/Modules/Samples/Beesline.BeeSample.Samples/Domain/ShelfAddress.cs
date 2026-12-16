@@ -52,6 +52,28 @@ public readonly partial record struct ShelfAddress(char Letter, int Level, int? 
         return free == 0 ? null : cell with { Sublevel = free };
     }
 
+    /// <summary>
+    /// Every cell of the rack that can still take a sample, A1 to J5, with how many places are used and where
+    /// the next sample would go. Full cells are left out.
+    /// </summary>
+    public static IEnumerable<ShelfCellRoom> CellsWithRoom(IEnumerable<ShelfAddress> occupied)
+    {
+        ArgumentNullException.ThrowIfNull(occupied);
+        var byCell = occupied.ToLookup(a => a.Cell);
+        for (var letter = 'A'; letter <= 'J'; letter++)
+        {
+            for (var level = 1; level <= 5; level++)
+            {
+                var cell = new ShelfAddress(letter, level, null);
+                var used = byCell[cell].ToList();
+                if (cell.PlaceAmong(used) is { } next)
+                {
+                    yield return new ShelfCellRoom(cell, used.Select(a => a.Sublevel).Distinct().Count(), next);
+                }
+            }
+        }
+    }
+
     public override string ToString() => Sublevel is null
         ? string.Create(CultureInfo.InvariantCulture, $"{Letter}{Level}")
         : string.Create(CultureInfo.InvariantCulture, $"{Letter}{Level}-{Sublevel}");

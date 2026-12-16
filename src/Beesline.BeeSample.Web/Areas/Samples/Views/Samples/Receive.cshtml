@@ -24,7 +24,7 @@
   @if (Model.NeedsShelfLocation)
   {
     <form-section title="Shelf location">
-      <bee-field asp-for="ShelfLocation" />
+      <bee-field asp-for="ShelfLocation" asp-items="Model.ShelfOptions" option-label="Choose a cell…" />
     </form-section>
   }
 

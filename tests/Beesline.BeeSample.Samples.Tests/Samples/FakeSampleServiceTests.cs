@@ -293,6 +293,30 @@ public class FakeSampleServiceTests
     }
 
     [Fact]
+    public async Task GetFreeShelfCellsAsync_CountsActiveSamplesOnly()
+    {
+        var cells = await CreateService().GetFreeShelfCellsAsync(Ct);
+
+        // G1-1 holds an active sample; G1-2's sample is discarded, so it frees its place.
+        cells.Single(c => c.Cell == "G1").ShouldBe(new ShelfCellDto("G1", 1, 6, "G1"));
+        cells.Single(c => c.Cell == "A1").ShouldBe(new ShelfCellDto("A1", 0, 6, "A1"));
+        cells.Count.ShouldBe(50);
+    }
+
+    [Fact]
+    public async Task GetFreeShelfCellsAsync_AfterShelving_TheCellHasOneMoreUsed()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(18, Ct)).Value;
+        await service.ReceiveAsync(Delivery(sample) with { ShelfLocation = "G1" }, Ct);
+
+        var g1 = (await service.GetFreeShelfCellsAsync(Ct)).Single(c => c.Cell == "G1");
+
+        g1.Used.ShouldBe(2);
+        g1.NextPlace.ShouldBe("G1-2");
+    }
+
+    [Fact]
     public async Task ReceiveAsync_TakenPlace_IsRefused()
     {
         var service = CreateService();
@@ -302,7 +326,7 @@ public class FakeSampleServiceTests
 
         var error = result.Errors.ShouldHaveSingleItem();
         error.Field.ShouldBe("ShelfLocation");
-        error.Message.ShouldBe("G1-1 is taken. Enter just the cell (G1) to get the next free sublevel.");
+        error.Message.ShouldBe("G1-1 was just taken. Choose G1 again to get its next free place, or another cell.");
     }
 
     [Fact]

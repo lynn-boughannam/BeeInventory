@@ -189,6 +189,10 @@ internal sealed class FakeSampleService(
         return Task.FromResult(result);
     }
 
+    public Task<IReadOnlyList<ShelfCellDto>> GetFreeShelfCellsAsync(CancellationToken ct) =>
+        Task.FromResult<IReadOnlyList<ShelfCellDto>>([.. ShelfAddress.CellsWithRoom(Occupied(store.Snapshot()))
+            .Select(r => new ShelfCellDto(r.Cell.ToString(), r.Used, ShelfCellRoom.Capacity, r.Next.ToString()))]);
+
     public Task<Result> DiscardAsync(int id, string reason, CancellationToken ct)
     {
         var trimmed = reason?.Trim() ?? string.Empty;
@@ -367,6 +371,12 @@ internal sealed class FakeSampleService(
                 "PieceWeights");
     }
 
+    /// <summary>The places active samples take on the rack. Discarded samples free theirs.</summary>
+    private static IEnumerable<ShelfAddress> Occupied(IEnumerable<SampleDetailsDto> all) => all
+        .Where(s => s.Status == SampleStatus.Active && s.ShelfLocation is not null)
+        .Select(s => ShelfAddress.TryParse(s.ShelfLocation, out var a) ? a : (ShelfAddress?)null)
+        .OfType<ShelfAddress>();
+
     /// <summary>
     /// The place for a sample's first delivery (location rule 2). Discarded samples don't occupy a cell.
     /// </summary>
@@ -375,26 +385,22 @@ internal sealed class FakeSampleService(
         if (string.IsNullOrWhiteSpace(location))
         {
             return Result<string>.Failure(Error.Validation(
-                "Samples.ShelfRequired", "Enter where the sample goes, for example G3 or G3-2.", "ShelfLocation"));
+                "Samples.ShelfRequired", "Choose where the sample goes on the rack.", "ShelfLocation"));
         }
 
         if (!ShelfAddress.TryParse(location, out var wanted))
         {
             return Result<string>.Failure(Error.Validation(
-                "Samples.ShelfFormat", "Enter a letter A–J and a level 1–5, with an optional sublevel 1–5: G3 or G3-2.", "ShelfLocation"));
+                "Samples.ShelfFormat", "Choose a cell from the list, A1 to J5.", "ShelfLocation"));
         }
 
-        var occupied = all
-            .Where(s => s.Status == SampleStatus.Active && s.ShelfLocation is not null)
-            .Select(s => ShelfAddress.TryParse(s.ShelfLocation, out var a) ? a : (ShelfAddress?)null)
-            .OfType<ShelfAddress>();
-        return wanted.PlaceAmong(occupied) is { } place
+        return wanted.PlaceAmong(Occupied(all)) is { } place
             ? Result<string>.Success(place.ToString())
             : Result<string>.Failure(Error.Validation(
                 "Samples.ShelfTaken",
                 wanted.Sublevel is null
                     ? $"{wanted} is full: it already holds 6 samples. Choose another cell."
-                    : $"{wanted} is taken. Enter just the cell ({wanted.Cell}) to get the next free sublevel.",
+                    : $"{wanted} was just taken. Choose {wanted.Cell} again to get its next free place, or another cell.",
                 "ShelfLocation"));
     }
 

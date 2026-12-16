@@ -1,4 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace Beesline.BeeSample.Web.Areas.Samples.Models.Samples;
 
@@ -49,7 +52,11 @@ public sealed class SampleReceiveViewModel
     [Display(Name = "Piece weights (g)", Description = "Optional. One weight per line, adding up to the quantity received. Leave empty to split it into equal pieces.")]
     public string? PieceWeights { get; set; }
 
-    [RegularExpression("^[A-Ja-j][1-5](-[1-5])?$", ErrorMessage = "Enter a letter A–J and a level 1–5, with an optional sublevel 1–5: G3 or G3-2.")]
-    [Display(Name = "Shelf location", Description = "A cell such as G3 gets the next free sublevel; G3-2 asks for that exact place.")]
+    [Display(Name = "Shelf location", Description = "Only cells with room are listed. The sample takes the place shown next to the cell.")]
     public string? ShelfLocation { get; set; }
+
+    /// <summary>The rack cells that can still take a sample, grouped by letter. Filled by the controller, never posted.</summary>
+    [BindNever]
+    [ValidateNever]
+    public IReadOnlyList<SelectListItem> ShelfOptions { get; set; } = [];
 }
