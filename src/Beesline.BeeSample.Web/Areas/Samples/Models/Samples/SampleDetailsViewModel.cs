@@ -97,7 +97,9 @@ public sealed record SamplePieceRow(
     int Piece = 0,
     bool CanCheckOut = false,
     bool CanReturn = false,
-    bool IsExpired = false);
+    bool IsExpired = false,
+    bool CanRequest = false,
+    string? Note = null);
 
 public sealed record SampleTransactionRow(string On, string Kind, string Grams, string Description, string LoggedBy);
 

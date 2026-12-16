@@ -122,6 +122,14 @@
                 {
                   <a class="btn btn-sm btn-outline-secondary" asp-action="Return" asp-route-id="@Model.Id" asp-route-piece="@piece.Piece">Log return</a>
                 }
+                else if (piece.CanRequest)
+                {
+                  <a class="btn btn-sm btn-outline-secondary" asp-controller="Requests" asp-action="Create" asp-route-sampleId="@Model.Id" asp-route-piece="@piece.Piece">Request</a>
+                }
+                @if (piece.Note is not null)
+                {
+                  <span class="bee-caption">@piece.Note</span>
+                }
               </td>
             </tr>
           }

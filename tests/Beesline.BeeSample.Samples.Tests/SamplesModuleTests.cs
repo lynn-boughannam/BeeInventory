@@ -1,3 +1,4 @@
+using Beesline.BeeSample.Samples.Application.Requests;
 using Beesline.BeeSample.Samples.Application.Samples;
 using Beesline.BeeSample.SharedKernel.Security;
 using Microsoft.Extensions.Configuration;
@@ -16,7 +17,8 @@ public class SamplesModuleTests
         services.AddSamplesModule(new StubConfiguration(new() { [SamplesModule.UseFakeDataKey] = "true" }));
 
         services.ShouldContain(d => d.ServiceType == typeof(ISampleService) && d.ImplementationType == typeof(FakeSampleService));
-        services.Count(d => d.ServiceType == typeof(PolicyDefinition)).ShouldBe(2);
+        services.ShouldContain(d => d.ServiceType == typeof(IRequestService) && d.ImplementationType == typeof(FakeRequestService));
+        services.Count(d => d.ServiceType == typeof(PolicyDefinition)).ShouldBe(3);
     }
 
     [Fact]

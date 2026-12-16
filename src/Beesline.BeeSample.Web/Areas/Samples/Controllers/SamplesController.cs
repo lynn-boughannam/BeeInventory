@@ -1,4 +1,5 @@
 using Beesline.BeeSample.Samples;
+using Beesline.BeeSample.Samples.Application.Requests;
 using Beesline.BeeSample.Samples.Application.Samples;
 using Beesline.BeeSample.SharedKernel.Results;
 using Beesline.BeeSample.SharedKernel.Time;
@@ -15,7 +16,8 @@ namespace Beesline.BeeSample.Web.Areas.Samples.Controllers;
 /// </summary>
 [Area(SamplesMenu.Area)]
 [Authorize(Policy = SamplesPolicies.View)]
-public sealed class SamplesController(ISampleService samples, IAuthorizationService authorization, IClock clock) : Controller
+public sealed class SamplesController(
+    ISampleService samples, IRequestService requests, IAuthorizationService authorization, IClock clock) : Controller
 {
     [HttpGet]
     public async Task<IActionResult> Index(SampleListQuery query, CancellationToken ct) =>
@@ -309,7 +311,9 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
     private async Task<IActionResult> ShowDetailsAsync(SampleDetailsDto sample)
     {
         var canManage = (await authorization.AuthorizeAsync(User, SamplesPolicies.Manage)).Succeeded;
-        return View(nameof(Details), sample.ToDetailsViewModel(canManage, Today));
+        var canRequest = (await authorization.AuthorizeAsync(User, SamplesPolicies.Request)).Succeeded;
+        var pending = await requests.GetPendingAsync(sample.Id, HttpContext.RequestAborted);
+        return View(nameof(Details), sample.ToDetailsViewModel(canManage, Today, pending, canRequest));
     }
 
     private static bool IsNotFound(Result result) => result.Errors.Any(e => e.Type == ErrorType.NotFound);

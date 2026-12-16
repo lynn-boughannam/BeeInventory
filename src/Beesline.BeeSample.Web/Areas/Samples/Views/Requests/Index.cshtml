@@ -1,0 +1,152 @@
+@model RequestsIndexViewModel
+<page-header title="Requests & Checkouts"
+             subtitle="@(Model.CanManage ? "Who is asking for a piece, and who is holding one. Give a piece out, or record it coming back." : "Pieces you have asked for, and the ones you are holding. Request a piece from a sample's Stock tab.")" />
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+<section class="mb-4">
+  <h2 class="bee-section-title mb-2">@(Model.CanManage ? "Waiting on you" : "Waiting on an Admin") · @Model.Waiting.TotalCount</h2>
+  <bee-grid result="Model.Waiting" id="waiting" noun="requests" empty-text="Nothing is waiting.">
+    <bee-column title="Asked" />
+    @if (Model.CanManage)
+    {
+      <bee-column title="Formulator" />
+    }
+    <bee-column title="Sample" />
+    <bee-column title="Piece" />
+    <bee-column title="Purpose" />
+    <bee-column title="Actions" />
+    <bee-rows>
+      @foreach (var r in Model.Waiting.Items)
+      {
+        <tr>
+          <td>@r.Asked</td>
+          @if (Model.CanManage)
+          {
+            <td>@r.RequestedBy</td>
+          }
+          <td><record-link type="@SamplesMenu.SampleRecordType" id="r.SampleId" text="@r.SampleCode" /> @r.RmName</td>
+          <td>
+            @r.PieceText
+            @if (r.PieceExpired)
+            {
+              <status-badge status="Expired" tone="Danger" />
+            }
+          </td>
+          <td>@r.Purpose</td>
+          <td class="text-nowrap">
+            @if (Model.CanManage)
+            {
+              @if (r.PieceExpired)
+              {
+                <confirm-button url="@Url.Action("Give", new { id = r.Id })" danger="false"
+                                confirm-title="@($"Give piece #{r.Piece} of {r.SampleCode} to {r.RequestedBy}?")"
+                                confirm-message="This piece is past its expiry date. It is checked out today."
+                                confirm-text="Give piece"
+                                reason-label="Reason to issue expired stock"
+                                reason-help="Kept in the sample's history.">Give</confirm-button>
+              }
+              else
+              {
+                <confirm-button url="@Url.Action("Give", new { id = r.Id })" danger="false"
+                                confirm-title="@($"Give piece #{r.Piece} of {r.SampleCode} to {r.RequestedBy}?")"
+                                confirm-message="The piece is checked out to them today. Stock drops only when the return is logged."
+                                confirm-text="Give piece">Give</confirm-button>
+              }
+              <confirm-button url="@Url.Action("Reject", new { id = r.Id })"
+                              confirm-title="@($"Reject {r.RequestedBy}'s request?")"
+                              confirm-message="The piece stays in stock. They see your reason."
+                              confirm-text="Reject request"
+                              reason-label="Reason for rejecting"
+                              reason-help="Up to 500 characters.">Reject</confirm-button>
+            }
+            else
+            {
+              <confirm-button url="@Url.Action("Cancel", new { id = r.Id })"
+                              confirm-title="Cancel this request?"
+                              confirm-message="The piece stays available to others."
+                              confirm-text="Cancel request">Cancel</confirm-button>
+            }
+          </td>
+        </tr>
+      }
+    </bee-rows>
+  </bee-grid>
+</section>
+
+<section class="mb-4">
+  <h2 class="bee-section-title mb-2">@(Model.CanManage ? "Out with formulators" : "Currently with you") · @Model.Out.TotalCount</h2>
+  <bee-grid result="Model.Out" id="out" noun="pieces" empty-text="No pieces are out.">
+    <bee-column title="Sample" />
+    <bee-column title="Piece" />
+    @if (Model.CanManage)
+    {
+      <bee-column title="With" />
+    }
+    <bee-column title="Out" />
+    @if (Model.CanManage)
+    {
+      <bee-column title="Actions" />
+    }
+    <bee-rows>
+      @foreach (var p in Model.Out.Items)
+      {
+        <tr>
+          <td><record-link type="@SamplesMenu.SampleRecordType" id="p.SampleId" text="@p.SampleCode" /> @p.RmName</td>
+          <td>@p.PieceText</td>
+          @if (Model.CanManage)
+          {
+            <td>@p.HeldBy</td>
+          }
+          <td>
+            @if (p.Tone is { } tone)
+            {
+              <status-badge status="@p.Out" tone="@tone" />
+            }
+            else
+            {
+              @p.Out
+            }
+          </td>
+          @if (Model.CanManage)
+          {
+            <td><a class="btn btn-sm btn-outline-secondary" asp-controller="Samples" asp-action="Return" asp-route-id="@p.SampleId" asp-route-piece="@p.Piece">Log return</a></td>
+          }
+        </tr>
+      }
+    </bee-rows>
+  </bee-grid>
+</section>
+
+<section>
+  <h2 class="bee-section-title mb-2">Answered</h2>
+  <bee-grid result="Model.Answered" id="answered" noun="requests" empty-text="No request has been answered yet.">
+    <bee-column title="Answered" />
+    @if (Model.CanManage)
+    {
+      <bee-column title="Formulator" />
+    }
+    <bee-column title="Sample" />
+    <bee-column title="Piece" />
+    <bee-column title="Used (g)" numeric="true" />
+    <bee-column title="Outcome" />
+    <bee-column title="By" />
+    <bee-rows>
+      @foreach (var r in Model.Answered.Items)
+      {
+        <tr>
+          <td>@r.Answered</td>
+          @if (Model.CanManage)
+          {
+            <td>@r.RequestedBy</td>
+          }
+          <td><record-link type="@SamplesMenu.SampleRecordType" id="r.SampleId" text="@r.SampleCode" /> @r.RmName</td>
+          <td>@r.Piece</td>
+          <td class="bee-num">@r.Used</td>
+          <td><status-badge status="@r.Outcome" tone="@r.Tone" /> <span class="bee-caption">@r.Note</span></td>
+          <td>@r.By</td>
+        </tr>
+      }
+    </bee-rows>
+  </bee-grid>
+</section>

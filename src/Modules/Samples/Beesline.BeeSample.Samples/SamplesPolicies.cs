@@ -11,9 +11,13 @@ public static class SamplesPolicies
     /// <summary>Add, edit, discard, restore and delete samples. The Admin (and the sample keeper role) only.</summary>
     public const string Manage = "Samples.Manage";
 
+    /// <summary>Request pieces and cancel one's own requests. Formulators only (request rule 1).</summary>
+    public const string Request = "Samples.Request";
+
     internal static IEnumerable<PolicyDefinition> All =>
     [
         new(View, []),
         new(Manage, [AppRoles.Admin, AppRoles.SamplesKeeper]),
+        new(Request, [AppRoles.Formulator]),
     ];
 }

@@ -1,3 +1,4 @@
+using Beesline.BeeSample.Samples.Application.Requests;
 using Beesline.BeeSample.Samples.Domain;
 using Beesline.BeeSample.SharedKernel.Auditing;
 using Beesline.BeeSample.SharedKernel.Paging;
@@ -249,7 +250,7 @@ internal sealed class FakeSampleService(
                 sample,
                 [piece with { State = PieceState.CheckedOut, HeldBy = formulator, HeldSince = command.CheckedOutOn }],
                 new SampleTransactionDto(command.CheckedOutOn, "Checked out", piece.RemainingGrams, $"Piece #{piece.Number} to {formulator}{note}", UserName)));
-        });
+        }, refuseRequested: true);
 
         Log(result, "Piece {Piece} of sample {SampleId} checked out by {UserId}", command.PieceNumber, command.SampleId);
         return Task.FromResult(result);
@@ -288,6 +289,14 @@ internal sealed class FakeSampleService(
                 [piece with { RemainingGrams = left, State = state, HeldBy = null, HeldSince = null }],
                 new SampleTransactionDto(
                     command.ReturnedOn, "Returned", used, $"Piece #{piece.Number} returned by {piece.HeldBy}, {used:N2} g used, {outcome}", UserName)));
+        }, (requests, piece) =>
+        {
+            // Request rule 8: returning a requested piece closes the request with the grams used.
+            var given = requests.FindIndex(r => r.SampleId == command.SampleId && r.PieceNumber == piece.Number && r.Status == PieceRequestStatus.Given);
+            if (given >= 0)
+            {
+                requests[given] = requests[given] with { Status = PieceRequestStatus.Returned, UsedGrams = command.UsedGrams };
+            }
         });
 
         Log(result, "Piece {Piece} of sample {SampleId} returned by {UserId}", command.PieceNumber, command.SampleId);
@@ -299,7 +308,7 @@ internal sealed class FakeSampleService(
         ArgumentNullException.ThrowIfNull(command);
         var reason = command.Reason?.Trim() ?? string.Empty;
         var numbers = command.PieceNumbers.Distinct().Order().ToList();
-        var result = store.Write(all =>
+        var result = store.Write((all, requests) =>
         {
             var index = all.FindIndex(s => s.Id == command.SampleId);
             if (index < 0)
@@ -336,6 +345,11 @@ internal sealed class FakeSampleService(
                 if (piece.State != PieceState.InStock)
                 {
                     return Result.Failure(NotInStock(piece));
+                }
+
+                if (Requested(requests, current.Id, number) is { } pending)
+                {
+                    return Result.Failure(pending);
                 }
 
                 pieces.Add(piece with { State = PieceState.Discarded });
@@ -474,8 +488,13 @@ internal sealed class FakeSampleService(
     /// opened (receiving rule 8), and the piece exists. The change and its history entry are saved together.
     /// </summary>
     private Result ChangePiece(
-        int sampleId, byte[] rowVersion, int pieceNumber, Func<SampleDetailsDto, SamplePieceDto, Result<SampleDetailsDto>> change) =>
-        store.Write(all =>
+        int sampleId,
+        byte[] rowVersion,
+        int pieceNumber,
+        Func<SampleDetailsDto, SamplePieceDto, Result<SampleDetailsDto>> change,
+        Action<List<StoredRequest>, SamplePieceDto>? alsoRequests = null,
+        bool refuseRequested = false) =>
+        store.Write((all, requests) =>
         {
             var index = all.FindIndex(s => s.Id == sampleId);
             if (index < 0)
@@ -495,6 +514,11 @@ internal sealed class FakeSampleService(
                 return Result.Failure(NoSuchPiece(current, pieceNumber));
             }
 
+            if (refuseRequested && Requested(requests, current.Id, pieceNumber) is { } pending)
+            {
+                return Result.Failure(pending);
+            }
+
             var changed = change(current, piece);
             if (changed.IsFailure)
             {
@@ -502,8 +526,17 @@ internal sealed class FakeSampleService(
             }
 
             all[index] = changed.Value;
+            alsoRequests?.Invoke(requests, piece);
             return Result.Success();
         });
+
+    /// <summary>Request rule 2: a piece someone has asked for goes to them, through Give, or is rejected first.</summary>
+    internal static Error? Requested(List<StoredRequest> requests, int sampleId, int pieceNumber) =>
+        requests.FirstOrDefault(r => r.SampleId == sampleId && r.PieceNumber == pieceNumber && r.Status == PieceRequestStatus.Pending) is { } r
+            ? Error.Conflict(
+                "Samples.PieceRequested",
+                $"Piece #{pieceNumber} is requested by {r.RequestedBy}. Give or reject the request on Requests & Checkouts first.")
+            : null;
 
     private static Error? Unchangeable(SampleDetailsDto sample, byte[] rowVersion) =>
         sample.Status == SampleStatus.Discarded ? IsDiscarded(sample)
@@ -515,7 +548,7 @@ internal sealed class FakeSampleService(
     private static Error NoSuchPiece(SampleDetailsDto sample, int number) => Error.NotFound(
         "Samples.NoSuchPiece", $"{sample.Code} has no piece #{number}. Go back to the sample and choose a piece from its stock.");
 
-    private static Error NotInStock(SamplePieceDto piece) => Error.Conflict(
+    internal static Error NotInStock(SamplePieceDto piece) => Error.Conflict(
         "Samples.PieceNotInStock",
         piece.State switch
         {
@@ -536,13 +569,17 @@ internal sealed class FakeSampleService(
     }
 
     /// <summary>The sample with the changed pieces and a new history entry, newest first.</summary>
-    private SampleDetailsDto WithPieces(SampleDetailsDto sample, IReadOnlyList<SamplePieceDto> changed, SampleTransactionDto entry) => sample with
-    {
-        Pieces = [.. sample.Pieces.Select(p => changed.FirstOrDefault(c => c.Number == p.Number) ?? p)],
-        Transactions = [entry, .. sample.Transactions],
-        Audit = sample.Audit with { ModifiedBy = UserName, ModifiedAtUtc = clock.UtcNow },
-        RowVersion = store.NextVersion(),
-    };
+    private SampleDetailsDto WithPieces(SampleDetailsDto sample, IReadOnlyList<SamplePieceDto> changed, SampleTransactionDto entry) =>
+        WithPieces(sample, changed, entry, UserName, clock.UtcNow, store.NextVersion());
+
+    internal static SampleDetailsDto WithPieces(
+        SampleDetailsDto sample, IReadOnlyList<SamplePieceDto> changed, SampleTransactionDto entry, string user, DateTime nowUtc, byte[] rowVersion) => sample with
+        {
+            Pieces = [.. sample.Pieces.Select(p => changed.FirstOrDefault(c => c.Number == p.Number) ?? p)],
+            Transactions = [entry, .. sample.Transactions],
+            Audit = sample.Audit with { ModifiedBy = user, ModifiedAtUtc = nowUtc },
+            RowVersion = rowVersion,
+        };
 
     private void Log(Result result, string message, object piece, int sampleId)
     {
@@ -554,11 +591,11 @@ internal sealed class FakeSampleService(
         }
     }
 
-    private static Error NotFound() => Error.NotFound(
+    internal static Error NotFound() => Error.NotFound(
         "Samples.NotFound",
         "This sample doesn't exist. Go back to the Sample Library and search for it.");
 
-    private static Error IsDiscarded(SampleDetailsDto sample) => Error.Conflict(
+    internal static Error IsDiscarded(SampleDetailsDto sample) => Error.Conflict(
         "Samples.Discarded",
         $"{sample.Code} is discarded, so it can't be changed. Restore it to the library first.");
 
@@ -787,11 +824,32 @@ internal sealed class FakeSampleService(
     {
         private readonly Lock _lock = new();
         private readonly List<SampleDetailsDto> _samples;
+        private readonly List<StoredRequest> _requests;
         private long _version;
 
         public Store()
         {
             _samples = [.. SeedData.Samples(NextVersion)];
+            _requests = [.. SeedData.Requests()];
+        }
+
+        /// <summary>Samples and requests at one moment, for reading both together.</summary>
+        public (List<SampleDetailsDto> Samples, List<StoredRequest> Requests) SnapshotAll()
+        {
+            lock (_lock)
+            {
+                return ([.. _samples], [.. _requests]);
+            }
+        }
+
+        /// <summary>Changes samples and requests together, or not at all (receiving rule 8).</summary>
+        public T Write<T>(Func<List<SampleDetailsDto>, List<StoredRequest>, T> change)
+        {
+            ArgumentNullException.ThrowIfNull(change);
+            lock (_lock)
+            {
+                return change(_samples, _requests);
+            }
         }
 
         public List<SampleDetailsDto> Snapshot()
@@ -821,6 +879,20 @@ internal sealed class FakeSampleService(
 
         public byte[] NextVersion() => BitConverter.GetBytes(Interlocked.Increment(ref _version));
     }
+
+    /// <summary>A request as the store keeps it; screens get <see cref="PieceRequestDto"/> with the sample joined in.</summary>
+    internal sealed record StoredRequest(
+        int Id,
+        int SampleId,
+        int PieceNumber,
+        string RequestedBy,
+        DateOnly RequestedOn,
+        string? Purpose,
+        PieceRequestStatus Status,
+        string? AnsweredBy = null,
+        DateOnly? AnsweredOn = null,
+        string? Reason = null,
+        decimal? UsedGrams = null);
 
     /// <summary>Invented sample data: no real material, supplier, batch or person.</summary>
     internal static class SeedData
@@ -988,6 +1060,19 @@ internal sealed class FakeSampleService(
         }
 
         private static DateOnly CheckedOutOn(DateOnly received, int piece) => received.AddDays(10 + (piece * 7));
+
+        /// <summary>
+        /// Three waiting (one on an expired piece of SL-0103) and two answered. Pieces SL-0104 #1, SL-0103 #3 and
+        /// SL-0112 #3 are requested.
+        /// </summary>
+        public static IEnumerable<StoredRequest> Requests() =>
+        [
+            new(1, 13, 2, "Rina Takeda", new(2026, 12, 6), null, PieceRequestStatus.Rejected, Keeper, new(2026, 12, 6), "Invented reason: kept for the stability study."),
+            new(2, 2, 1, "Lea Brandt", new(2026, 6, 28), "Invented purpose: fragrance trial", PieceRequestStatus.Returned, Keeper, CheckedOutOn(new(2026, 6, 12), 1), null, 25m),
+            new(3, 12, 3, "Omar Selim", new(2026, 12, 9), null, PieceRequestStatus.Pending),
+            new(4, 3, 3, "Lea Brandt", new(2026, 12, 9), "Invented purpose: cooling gel benchmark", PieceRequestStatus.Pending),
+            new(5, 4, 1, "Rina Takeda", new(2026, 12, 10), "Invented purpose: trial batch for Spring Mist", PieceRequestStatus.Pending),
+        ];
 
         private static List<LookupItemDto> Lookups(params string[] names) =>
             [.. names.Select((name, index) => new LookupItemDto(index + 1, name))];
