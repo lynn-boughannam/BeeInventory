@@ -1,4 +1,6 @@
 using System.ComponentModel.DataAnnotations;
+using System.Globalization;
+using Microsoft.AspNetCore.Html;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Mvc.ViewFeatures;
@@ -82,17 +84,14 @@ public sealed class BeeFieldTagHelper(IHtmlGenerator generator) : TagHelper
             attributes["placeholder"] = Placeholder;
         }
 
-        // A list property (for example IngredientIds) picks several options.
+        // A list property (for example IngredientIds) picks several options from a searchable checklist.
         var multiple = kind == FieldKind.Select && metadata.IsEnumerableType && type != typeof(string);
-        if (multiple)
-        {
-            attributes["size"] = 8;
-        }
 
-        var input = kind switch
+        IHtmlContent input = kind switch
         {
+            FieldKind.Select when multiple => Checklist(explorer, fullName, id, help is null ? null : helpId, items!),
             FieldKind.Select => generator.GenerateSelect(
-                ViewContext, explorer, multiple ? null : OptionLabel ?? "Choose…", expression, items, allowMultiple: multiple, attributes),
+                ViewContext, explorer, OptionLabel ?? "Choose…", expression, items, allowMultiple: false, attributes),
             FieldKind.TextArea => generator.GenerateTextArea(ViewContext, explorer, expression, Rows, 0, attributes),
             FieldKind.CheckBox => generator.GenerateCheckBox(ViewContext, explorer, expression, isChecked: null, attributes),
             _ => GenerateTextBox(explorer, metadata, expression, type, attributes),
@@ -139,6 +138,85 @@ public sealed class BeeFieldTagHelper(IHtmlGenerator generator) : TagHelper
         {
             content.AppendHtml(validation);
         }
+    }
+
+    /// <summary>
+    /// A search box over a scrollable list of checkboxes with a "n selected" count (design: INCI ingredients).
+    /// The checkboxes post the same field name, so a List&lt;int&gt; binds as it did from a multi-select.
+    /// </summary>
+    private HtmlContentBuilder Checklist(ModelExplorer explorer, string fullName, string id, string? helpId, IEnumerable<SelectListItem> items)
+    {
+        var selected = SelectedValues(explorer, fullName);
+        var listId = id + "-list";
+        var html = new HtmlContentBuilder();
+
+        var search = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
+        search.Attributes["type"] = "search";
+        search.Attributes["id"] = id;
+        search.Attributes["class"] = "form-control";
+        search.Attributes["placeholder"] = Placeholder ?? "Search";
+        search.Attributes["autocomplete"] = "off";
+        search.Attributes["data-bee-filter"] = listId;
+        if (helpId is not null)
+        {
+            search.Attributes["aria-describedby"] = helpId;
+        }
+
+        html.AppendHtml(search);
+
+        var count = new TagBuilder("div");
+        count.AddCssClass("form-text");
+        count.Attributes["data-bee-count"] = listId;
+        count.Attributes["aria-live"] = "polite";
+        count.InnerHtml.Append(string.Create(CultureInfo.InvariantCulture, $"{selected.Count} selected"));
+        html.AppendHtml(count);
+
+        var list = new TagBuilder("ul");
+        list.AddCssClass("bee-checklist");
+        list.Attributes["id"] = listId;
+        var index = 0;
+        foreach (var item in items)
+        {
+            var box = new TagBuilder("input") { TagRenderMode = TagRenderMode.SelfClosing };
+            box.Attributes["type"] = "checkbox";
+            box.Attributes["class"] = "form-check-input";
+            box.Attributes["id"] = string.Create(CultureInfo.InvariantCulture, $"{id}-{index++}");
+            box.Attributes["name"] = fullName;
+            box.Attributes["value"] = item.Value;
+            if (selected.Contains(item.Value) || item.Selected)
+            {
+                box.Attributes["checked"] = "checked";
+            }
+
+            var text = new TagBuilder("span");
+            text.InnerHtml.Append(item.Text);
+            var label = new TagBuilder("label");
+            label.InnerHtml.AppendHtml(box).AppendHtml(text);
+            var row = new TagBuilder("li");
+            row.InnerHtml.AppendHtml(label);
+            list.InnerHtml.AppendHtml(row);
+        }
+
+        html.AppendHtml(list);
+        return html;
+    }
+
+    /// <summary>The values to tick: what was posted when the form is shown again, otherwise the model's list.</summary>
+    private HashSet<string> SelectedValues(ModelExplorer explorer, string fullName)
+    {
+        if (ViewContext.ViewData.ModelState.TryGetValue(fullName, out var entry) && entry.RawValue is not null)
+        {
+            return entry.RawValue switch
+            {
+                string one => [one],
+                IEnumerable<string> many => [.. many],
+                _ => [],
+            };
+        }
+
+        return explorer.Model is System.Collections.IEnumerable values and not string
+            ? [.. values.Cast<object>().Select(v => Convert.ToString(v, CultureInfo.InvariantCulture) ?? string.Empty)]
+            : [];
     }
 
     private FieldKind ResolveKind(ModelMetadata metadata, Type type, IEnumerable<SelectListItem>? items)

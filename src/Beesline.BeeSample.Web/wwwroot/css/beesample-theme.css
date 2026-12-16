@@ -442,3 +442,13 @@ a.bee-kpi:hover, a.bee-kpi:focus-visible { transform: translateY(-2px); }
 .bee-bars .fill { display: block; height: 100%; border-radius: .25rem; background: var(--bee-forest); }
 .bee-bars .val { text-align: right; font-size: var(--bee-text-caption); font-weight: 600; font-variant-numeric: tabular-nums; }
 .bee-strip { display: flex; height: .75rem; overflow: hidden; border-radius: 9999px; background: var(--wash-08); }
+
+/* <bee-field> on a list property: searchable checklist (design: INCI ingredients) */
+.bee-checklist { list-style: none; margin: .5rem 0 0; padding: 0; max-height: 18rem; overflow-y: auto; border: 1px solid var(--line-10); border-radius: .5rem; background: var(--bee-white); }
+.bee-checklist li + li { border-top: 1px solid var(--line-08); }
+.bee-checklist label { display: flex; align-items: center; gap: .75rem; padding: .625rem 1rem; cursor: pointer; }
+.bee-checklist label:hover { background: var(--wash-02); }
+.bee-checklist .form-check-input { margin: 0; flex-shrink: 0; }
+
+/* Receive delivery: running total of the piece weights */
+.bee-weight-sum { margin: 0; }

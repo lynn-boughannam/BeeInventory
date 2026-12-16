@@ -65,7 +65,8 @@ public static class SampleViewModelMappings
             Expires = BeeFormat.Date(dto.ExpiresOn),
             StockSummary = dto.Pieces.Count == 0
                 ? "Nothing received yet. Deliveries are recorded when stock arrives."
-                : $"{BeeFormat.Weight(dto.RemainingGrams)} {dto.UnitOfMeasure} across {live} {(live == 1 ? "piece" : "pieces")} in stock or checked out.",
+                : $"Received in total: {BeeFormat.Weight(dto.Pieces.Sum(p => p.ReceivedGrams))} {dto.UnitOfMeasure} in {Pieces(dto.Pieces.Count)}. "
+                    + $"Remaining: {BeeFormat.Weight(dto.RemainingGrams)} {dto.UnitOfMeasure} across {Pieces(live)} in stock or checked out.",
             Ingredients = [.. dto.Ingredients.Select(i => new SampleIngredientRow(i.IngredientId, i.Code, i.InciName))],
             Pieces = OnePage(dto.Pieces.Select(ToPieceRow)),
             Transactions = OnePage(dto.Transactions.Select(t => new SampleTransactionRow(
@@ -101,6 +102,8 @@ public static class SampleViewModelMappings
             IngredientIds = [.. dto.Ingredients.Select(i => i.IngredientId)],
         };
     }
+
+    private static string Pieces(int count) => count == 1 ? "1 piece" : string.Create(CultureInfo.InvariantCulture, $"{count} pieces");
 
     public static SampleReceiveViewModel ToReceiveViewModel(this SampleDetailsDto dto)
     {
