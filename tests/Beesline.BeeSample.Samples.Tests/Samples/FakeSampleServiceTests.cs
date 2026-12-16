@@ -293,27 +293,51 @@ public class FakeSampleServiceTests
     }
 
     [Fact]
-    public async Task GetFreeShelfCellsAsync_CountsActiveSamplesOnly()
+    public async Task GetShelfChoicesAsync_CountsActiveSamplesOnly()
     {
-        var cells = await CreateService().GetFreeShelfCellsAsync(Ct);
+        var cells = (await CreateService().GetShelfChoicesAsync(18, Ct)).Cells;
 
         // G1-1 holds an active sample; G1-2's sample is discarded, so it frees its place.
-        cells.Single(c => c.Cell == "G1").ShouldBe(new ShelfCellDto("G1", 1, 6, "G1"));
-        cells.Single(c => c.Cell == "A1").ShouldBe(new ShelfCellDto("A1", 0, 6, "A1"));
+        cells.Single(c => c.Cell == "G1").ShouldBe(new ShelfCellDto("G1", 1, 6, "G1", "Extract"));
+        cells.Single(c => c.Cell == "A1").ShouldBe(new ShelfCellDto("A1", 0, 6, "A1", "Chemicals"));
+        cells.Single(c => c.Cell == "J5").Zone.ShouldBeNull();
         cells.Count.ShouldBe(50);
     }
 
     [Fact]
-    public async Task GetFreeShelfCellsAsync_AfterShelving_TheCellHasOneMoreUsed()
+    public async Task GetShelfChoicesAsync_OrganicSample_IsSuggestedTheOrganicZone()
+    {
+        // SL-0118 is an Organic extract: source comes before category, so it goes to Organic, not Extract.
+        var choices = await CreateService().GetShelfChoicesAsync(18, Ct);
+
+        choices.Zone.ShouldBe("Organic");
+        choices.ZoneRange.ShouldBe("F1–F2");
+        choices.Suggested.ShouldBe("F1");
+    }
+
+    [Fact]
+    public async Task GetShelfChoicesAsync_AfterShelving_TheCellHasOneMoreUsed()
     {
         var service = CreateService();
         var sample = (await service.GetAsync(18, Ct)).Value;
         await service.ReceiveAsync(Delivery(sample) with { ShelfLocation = "G1" }, Ct);
 
-        var g1 = (await service.GetFreeShelfCellsAsync(Ct)).Single(c => c.Cell == "G1");
+        var g1 = (await service.GetShelfChoicesAsync(18, Ct)).Cells.Single(c => c.Cell == "G1");
 
         g1.Used.ShouldBe(2);
         g1.NextPlace.ShouldBe("G1-2");
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_CellOutsideTheSuggestedZone_IsAllowed()
+    {
+        var service = CreateService();
+        var sample = (await service.GetAsync(18, Ct)).Value;
+
+        var result = await service.ReceiveAsync(Delivery(sample) with { ShelfLocation = "A1" }, Ct);
+
+        result.IsSuccess.ShouldBeTrue();
+        (await service.GetAsync(18, Ct)).Value.ShelfLocation.ShouldBe("A1");
     }
 
     [Fact]

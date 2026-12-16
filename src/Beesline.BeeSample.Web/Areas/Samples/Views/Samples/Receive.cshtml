@@ -25,6 +25,7 @@
   {
     <form-section title="Shelf location">
       <bee-field asp-for="ShelfLocation" asp-items="Model.ShelfOptions" option-label="Choose a cell…" />
+      <p class="col-12 text-muted mb-0">@Model.ShelfHint</p>
     </form-section>
   }
 

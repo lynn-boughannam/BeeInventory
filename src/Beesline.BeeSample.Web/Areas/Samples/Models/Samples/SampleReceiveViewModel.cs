@@ -59,4 +59,9 @@ public sealed class SampleReceiveViewModel
     [BindNever]
     [ValidateNever]
     public IReadOnlyList<SelectListItem> ShelfOptions { get; set; } = [];
+
+    /// <summary>Where the shelf plan puts this sample, or why it has no suggestion. Never posted.</summary>
+    [BindNever]
+    [ValidateNever]
+    public string? ShelfHint { get; set; }
 }

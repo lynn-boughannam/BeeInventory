@@ -97,7 +97,7 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
     public async Task<IActionResult> Receive(int id, CancellationToken ct)
     {
         var result = await samples.GetAsync(id, ct);
-        return result.IsSuccess ? await ShowReceiveAsync(result.Value.ToReceiveViewModel(), ct) : NotFound();
+        return result.IsSuccess ? await ShowReceiveAsync(result.Value.ToReceiveViewModel(), preselect: true, ct) : NotFound();
     }
 
     [HttpPost]
@@ -123,15 +123,18 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
         }
 
         model.Id = id;
-        return await ShowReceiveAsync(model, ct);
+        return await ShowReceiveAsync(model, preselect: false, ct);
     }
 
-    /// <summary>The shelf list is only needed on a sample's first delivery.</summary>
-    private async Task<IActionResult> ShowReceiveAsync(SampleReceiveViewModel model, CancellationToken ct)
+    /// <summary>
+    /// The shelf list is only needed on a sample's first delivery. The shelf plan's suggestion is chosen when
+    /// the form opens; after a failed save the user's own choice is kept.
+    /// </summary>
+    private async Task<IActionResult> ShowReceiveAsync(SampleReceiveViewModel model, bool preselect, CancellationToken ct)
     {
         if (model.NeedsShelfLocation)
         {
-            model.WithShelfOptions(await samples.GetFreeShelfCellsAsync(ct));
+            model.WithShelfChoices(await samples.GetShelfChoicesAsync(model.Id, ct), preselect);
         }
 
         return View(nameof(Receive), model);

@@ -134,25 +134,48 @@ public static class SampleViewModelMappings
     }
 
     /// <summary>
-    /// One option per rack cell with room, grouped by letter: "G3 · empty" or "G3 · 2 of 6 used, goes in G3-2".
-    /// The value is the cell; the service puts the sample in that cell's next free place.
+    /// One option per rack cell with room, grouped by letter with the zones it holds: "F1 · Organic · empty" or
+    /// "G3 · Wax · 2 of 6 used, goes in G3-2". The value is the cell; the service puts the sample in that cell's
+    /// next free place. With <paramref name="preselect"/>, the shelf plan's suggestion is chosen; it stays editable.
     /// </summary>
-    public static SampleReceiveViewModel WithShelfOptions(this SampleReceiveViewModel model, IReadOnlyList<ShelfCellDto> cells)
+    public static SampleReceiveViewModel WithShelfChoices(this SampleReceiveViewModel model, ShelfChoicesDto choices, bool preselect)
     {
         ArgumentNullException.ThrowIfNull(model);
-        ArgumentNullException.ThrowIfNull(cells);
-        var groups = new Dictionary<char, SelectListGroup>();
-        model.ShelfOptions = [.. cells.Select(c => new SelectListItem(
-            c.Used == 0
-                ? $"{c.Cell} · empty"
-                : string.Create(CultureInfo.InvariantCulture, $"{c.Cell} · {c.Used} of {c.Capacity} used, goes in {c.NextPlace}"),
-            c.Cell)
+        ArgumentNullException.ThrowIfNull(choices);
+        if (preselect && choices.Suggested is not null)
         {
-            Group = groups.TryGetValue(c.Cell[0], out var group)
-                ? group
-                : groups[c.Cell[0]] = new SelectListGroup { Name = $"Letter {c.Cell[0]}" },
+            model.ShelfLocation = choices.Suggested;
+        }
+
+        var groups = choices.Cells
+            .GroupBy(c => c.Cell[0])
+            .ToDictionary(g => g.Key, g => new SelectListGroup { Name = GroupName(g.Key, g) });
+        model.ShelfOptions = [.. choices.Cells.Select(c => new SelectListItem(OptionText(c, c.Cell == choices.Suggested), c.Cell)
+        {
+            Group = groups[c.Cell[0]],
         })];
+        model.ShelfHint = (choices.Zone, choices.Suggested) switch
+        {
+            (null, _) => "The shelf plan has no zone for this sample. Choose a cell.",
+            (_, null) => $"The {choices.Zone} zone ({choices.ZoneRange}) is full. Choose another cell.",
+            _ => $"Suggested by the shelf plan: {choices.Zone} zone ({choices.ZoneRange}). Choose another cell if the sample goes elsewhere.",
+        };
         return model;
+    }
+
+    private static string GroupName(char letter, IEnumerable<ShelfCellDto> cells)
+    {
+        var zones = cells.Select(c => c.Zone).OfType<string>().Distinct().ToList();
+        return zones.Count == 0 ? $"Letter {letter}" : $"Letter {letter} — {string.Join(", ", zones)}";
+    }
+
+    private static string OptionText(ShelfCellDto cell, bool suggested)
+    {
+        var room = cell.Used == 0
+            ? "empty"
+            : string.Create(CultureInfo.InvariantCulture, $"{cell.Used} of {cell.Capacity} used, goes in {cell.NextPlace}");
+        var zone = cell.Zone is null ? "not in the plan" : cell.Zone;
+        return $"{cell.Cell} · {zone} · {room}{(suggested ? " (suggested)" : string.Empty)}";
     }
 
     /// <summary>Fills the pick lists, which are not posted back with the form.</summary>

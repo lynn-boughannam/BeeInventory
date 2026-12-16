@@ -204,8 +204,10 @@ public sealed class SamplesPagesTests
         var form = await client.GetStringAsync($"{List}/Receive/18", Ct);
         form.ShouldContain("Shelf location");
         form.ShouldContain("<select");
-        form.ShouldContain("<optgroup label=\"Letter G\">");
+        form.ShouldContain("<optgroup label=\"Letter G");
         form.ShouldContain("<option value=\"G1\">");
+        form.ShouldContain("<option selected=\"selected\" value=\"F1\">");
+        form.ShouldContain("Suggested by the shelf plan: Organic zone");
 
         using var response = await PostFormAsync(client, $"{List}/Receive/18", ReceiveForm(form, shelf: "H5"), $"{List}/Receive/18");
 

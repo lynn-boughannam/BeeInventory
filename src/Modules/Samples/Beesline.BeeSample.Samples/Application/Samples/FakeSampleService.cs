@@ -189,9 +189,19 @@ internal sealed class FakeSampleService(
         return Task.FromResult(result);
     }
 
-    public Task<IReadOnlyList<ShelfCellDto>> GetFreeShelfCellsAsync(CancellationToken ct) =>
-        Task.FromResult<IReadOnlyList<ShelfCellDto>>([.. ShelfAddress.CellsWithRoom(Occupied(store.Snapshot()))
-            .Select(r => new ShelfCellDto(r.Cell.ToString(), r.Used, ShelfCellRoom.Capacity, r.Next.ToString()))]);
+    public Task<ShelfChoicesDto> GetShelfChoicesAsync(int sampleId, CancellationToken ct)
+    {
+        var all = store.Snapshot();
+        var occupied = Occupied(all).ToList();
+        var plan = FakeShelfPlan.Plan;
+        IReadOnlyList<ShelfCellDto> cells = [.. ShelfAddress.CellsWithRoom(occupied)
+            .Select(r => new ShelfCellDto(r.Cell.ToString(), r.Used, ShelfCellRoom.Capacity, r.Next.ToString(), plan.ZoneOf(r.Cell)?.Name))];
+
+        var sample = all.FirstOrDefault(s => s.Id == sampleId);
+        var zone = sample is null ? null : plan.ZoneFor(sample.Source, sample.Category, sample.Orientation);
+        var suggested = zone is null ? null : ShelfPlan.Suggest(zone, occupied);
+        return Task.FromResult(new ShelfChoicesDto(cells, suggested?.ToString(), zone?.Name, zone?.Range));
+    }
 
     public Task<Result> DiscardAsync(int id, string reason, CancellationToken ct)
     {
