@@ -71,9 +71,13 @@ public sealed record SampleDetailsDto
     /// <summary>Kept when more is received; the latest delivery is shown separately (D3, proposed).</summary>
     public DateOnly? FirstReceivedOn => Pieces.Count == 0 ? null : Pieces.Min(p => p.ReceivedOn);
 
+    /// <summary>Pieces in stock or checked out that are past their expiry on <paramref name="today"/>.</summary>
+    public int ExpiredPieces(DateOnly today) =>
+        Pieces.Count(p => p.State is PieceState.InStock or PieceState.CheckedOut && p.ExpiresOn < today);
+
     public DateOnly? LastReceivedOn => Pieces.Count == 0 ? null : Pieces.Max(p => p.ReceivedOn);
 
-    /// <summary>The earliest expiry of the pieces still in stock or checked out.</summary>
+    /// <summary>The earliest expiry of the pieces still in stock or checked out. Each delivery has its own expiry.</summary>
     public DateOnly? ExpiresOn => Pieces.Where(p => p.State is PieceState.InStock or PieceState.CheckedOut)
         .Select(p => (DateOnly?)p.ExpiresOn).Min();
 }

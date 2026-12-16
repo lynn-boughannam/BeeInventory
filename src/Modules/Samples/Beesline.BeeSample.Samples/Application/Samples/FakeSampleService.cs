@@ -41,7 +41,7 @@ internal sealed class FakeSampleService(
         }
 
         var sorted = Sort(rows, query).ToList();
-        var page = sorted.Skip(query.Skip).Take(query.SafePageSize).Select(ToListItem).ToList();
+        var page = sorted.Skip(query.Skip).Take(query.SafePageSize).Select(s => ToListItem(s, DateOnly.FromDateTime(clock.UtcNow))).ToList();
         return Task.FromResult(new PagedResult<SampleListItemDto>(page, sorted.Count, query.SafePage, query.SafePageSize));
     }
 
@@ -772,9 +772,9 @@ internal sealed class FakeSampleService(
     private static IOrderedEnumerable<SampleDetailsDto> Order(IEnumerable<SampleDetailsDto> rows, Func<SampleDetailsDto, string> key, bool desc) =>
         desc ? rows.OrderByDescending(key, StringComparer.OrdinalIgnoreCase) : rows.OrderBy(key, StringComparer.OrdinalIgnoreCase);
 
-    private static SampleListItemDto ToListItem(SampleDetailsDto s) => new(
+    private static SampleListItemDto ToListItem(SampleDetailsDto s, DateOnly today) => new(
         s.Id, s.Code, s.RmName, s.Category, s.Orientation, s.Supplier.Name, s.RemainingGrams, s.FirstReceivedOn, s.ExpiresOn,
-        s.Status == SampleStatus.Discarded);
+        s.Status == SampleStatus.Discarded, s.ExpiredPieces(today));
 
     private static string Display(SampleCategory category) =>
         category == SampleCategory.EssentialOils ? "Essential Oils" : category.ToString();

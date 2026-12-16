@@ -482,6 +482,23 @@ public sealed class SamplesPagesTests
         details.ShouldContain("SL-0107: 2 pieces discarded.");
     }
 
+    [Fact]
+    public async Task ExpiredPieces_AreMarkedOnTheSampleTheStockTabAndTheLibrary()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var details = await client.GetStringAsync($"{List}/Details/3", Ct);
+        var stock = await client.GetStringAsync($"{List}/Details/3?tab=stock", Ct);
+        var library = await client.GetStringAsync($"{List}?q=SL-0103", Ct);
+
+        details.ShouldContain("Earliest piece expiry");
+        details.ShouldContain("3 pieces expired");
+        stock.ShouldContain(">Expired<");
+        library.ShouldContain("Earliest expiry");
+        library.ShouldContain("3 pieces expired");
+    }
+
     private static KeyValuePair<string, string> Hidden(string page, string name)
     {
         var match = System.Text.RegularExpressions.Regex.Match(page, $"name=\"{name}\" value=\"([^\"]*)\"");

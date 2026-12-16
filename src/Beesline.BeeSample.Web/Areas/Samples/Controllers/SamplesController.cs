@@ -309,7 +309,7 @@ public sealed class SamplesController(ISampleService samples, IAuthorizationServ
     private async Task<IActionResult> ShowDetailsAsync(SampleDetailsDto sample)
     {
         var canManage = (await authorization.AuthorizeAsync(User, SamplesPolicies.Manage)).Succeeded;
-        return View(nameof(Details), sample.ToDetailsViewModel(canManage));
+        return View(nameof(Details), sample.ToDetailsViewModel(canManage, Today));
     }
 
     private static bool IsNotFound(Result result) => result.Errors.Any(e => e.Type == ErrorType.NotFound);

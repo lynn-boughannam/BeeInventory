@@ -254,6 +254,47 @@ public class PieceActionTests
     }
 
     [Fact]
+    public async Task List_SampleWithExpiredPieces_CountsThem()
+    {
+        var rows = (await CreateService().ListAsync(new SampleListQuery { PageSize = 100 }, Ct)).Items;
+
+        rows.Single(r => r.Code == "SL-0103").ExpiredPieces.ShouldBe(3);
+        rows.Single(r => r.Code == "SL-0107").ExpiredPieces.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task ExpiredPieces_DiscardedPiecesNoLongerCount()
+    {
+        var service = CreateService();
+        await service.DiscardPiecesAsync(Discard(await SampleAsync(service, 3), [1]), Ct);
+
+        (await SampleAsync(service, 3)).ExpiredPieces(_today).ShouldBe(2);
+    }
+
+    [Fact]
+    public async Task ExpiredPieces_NewDeliveryKeepsItsOwnExpiry()
+    {
+        var service = CreateService();
+        var sample = await SampleAsync(service, 3);
+        await service.ReceiveAsync(
+            new ReceiveDeliveryCommand
+            {
+                SampleId = 3,
+                RowVersion = sample.RowVersion,
+                ReceivedOn = _today,
+                ExpiresOn = new DateOnly(2027, 12, 31),
+                Batch = "B-TEST-2",
+                QuantityGrams = 50m,
+                PieceCount = 2,
+            },
+            Ct);
+
+        var after = await SampleAsync(service, 3);
+        after.ExpiredPieces(_today).ShouldBe(3);
+        after.Pieces.Where(p => p.Number > 3).ShouldAllBe(p => p.ExpiresOn == new DateOnly(2027, 12, 31));
+    }
+
+    [Fact]
     public async Task GetFormulatorsAsync_ListsThePeoplePiecesGoTo()
     {
         (await CreateService().GetFormulatorsAsync(Ct)).ShouldBe(["Joel Marsh", "Lea Brandt", "Omar Selim", "Rina Takeda"]);

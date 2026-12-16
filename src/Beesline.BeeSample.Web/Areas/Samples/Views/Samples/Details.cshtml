@@ -61,7 +61,14 @@
         <detail-item label="Shelf location" value="@Model.ShelfLocation" />
         <detail-item label="First received" value="@Model.Received" />
         <detail-item label="Last received" value="@Model.LastReceived" />
-        <detail-item label="Expires" value="@Model.Expires" />
+        <detail-item label="Earliest piece expiry">
+          @Model.Expires
+          @if (Model.Expired is not null)
+          {
+            <status-badge status="@Model.Expired" tone="Danger" />
+          }
+          <div class="bee-caption">Each delivery has its own expiry. See Stock by piece.</div>
+        </detail-item>
       </dl>
     </detail-tab>
     <detail-tab title="@($"INCI ingredients ({Model.Ingredients.Count})")" key="ingredients">
@@ -95,7 +102,13 @@
               <td>@piece.SerialNumber</td>
               <td>@piece.Batch</td>
               <td>@piece.Received</td>
-              <td>@piece.Expires</td>
+              <td>
+                @piece.Expires
+                @if (piece.IsExpired)
+                {
+                  <status-badge status="Expired" tone="Danger" />
+                }
+              </td>
               <td class="bee-num">@piece.ReceivedGrams</td>
               <td class="bee-num">@piece.RemainingGrams</td>
               <td><status-badge status="@piece.State" tone="@piece.Tone" /></td>
