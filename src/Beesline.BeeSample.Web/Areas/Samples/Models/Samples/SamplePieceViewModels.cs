@@ -100,3 +100,32 @@ public sealed class SampleDiscardPiecesViewModel : SamplePieceFormViewModel
     [ValidateNever]
     public IReadOnlyList<SelectListItem> InStock { get; set; } = [];
 }
+
+/// <summary>
+/// Move a shelved sample to another cell, with a reason (location rule 4; workflow action, FEATURE_STANDARD §3).
+/// </summary>
+public sealed class SampleMoveViewModel : SamplePieceFormViewModel, IShelfChoiceForm
+{
+    /// <summary>Where the sample is now, for example G1-1.</summary>
+    [BindNever]
+    [ValidateNever]
+    public string CurrentLocation { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "Choose the cell the sample moves to.")]
+    [Display(Name = "Move to", Description = "Only cells with room are listed. The sample takes the place shown next to the cell.")]
+    public string? ShelfLocation { get; set; }
+
+    [Required(ErrorMessage = "Give a reason for the move.")]
+    [DataType(DataType.MultilineText)]
+    [StringLength(500, ErrorMessage = "Shorten the reason to 500 characters or fewer.")]
+    [Display(Name = "Reason", Description = "Kept in the sample's location history.")]
+    public string? Reason { get; set; }
+
+    [BindNever]
+    [ValidateNever]
+    public IReadOnlyList<SelectListItem> ShelfOptions { get; set; } = [];
+
+    [BindNever]
+    [ValidateNever]
+    public string? ShelfHint { get; set; }
+}

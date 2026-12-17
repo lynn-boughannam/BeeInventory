@@ -9,7 +9,7 @@ namespace Beesline.BeeSample.Web.Areas.Samples.Models.Samples;
 /// The Receive delivery form, a workflow action on a sample (FEATURE_STANDARD §3). The serial number is assigned
 /// on save; the shelf location is asked on the first delivery only.
 /// </summary>
-public sealed class SampleReceiveViewModel
+public sealed class SampleReceiveViewModel : IShelfChoiceForm
 {
     public int Id { get; set; }
 

@@ -1,5 +1,6 @@
 using System.Globalization;
 using Beesline.BeeSample.Samples.Application.Samples;
+using Beesline.BeeSample.Samples.Domain;
 using Beesline.BeeSample.Web.Infrastructure;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
@@ -129,4 +130,34 @@ public static class SamplePieceMappings
         $"Piece #{Number(p.Number)} · {BeeFormat.Weight(p.RemainingGrams)} g · serial {p.SerialNumber} · batch {p.Batch} · expires {BeeFormat.Date(p.ExpiresOn)}";
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// Fills what the Move form shows. False when the sample can't be moved from here: discarded or not shelved yet.
+    /// </summary>
+    public static bool Fill(this SampleMoveViewModel model, SampleDetailsDto dto, bool opening)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        ArgumentNullException.ThrowIfNull(dto);
+        model.Code = dto.Code;
+        model.RmName = dto.RmName;
+        model.CurrentLocation = dto.ShelfLocation ?? string.Empty;
+        if (opening)
+        {
+            model.RowVersion = Convert.ToBase64String(dto.RowVersion);
+        }
+
+        return dto.Status == SampleStatus.Active && dto.ShelfLocation is not null;
+    }
+
+    public static MoveSampleCommand ToCommand(this SampleMoveViewModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        return new MoveSampleCommand
+        {
+            SampleId = model.Id,
+            RowVersion = SampleViewModelMappings.DecodeRowVersion(model.RowVersion),
+            ShelfLocation = model.ShelfLocation ?? string.Empty,
+            Reason = model.Reason ?? string.Empty,
+        };
+    }
 }

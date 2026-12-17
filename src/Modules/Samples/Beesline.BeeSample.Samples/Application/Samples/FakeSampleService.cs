@@ -201,7 +201,8 @@ internal sealed class FakeSampleService(
         var sample = all.FirstOrDefault(s => s.Id == sampleId);
         var zone = sample is null ? null : plan.ZoneFor(sample.Source, sample.Category, sample.Orientation);
         var suggested = zone is null ? null : ShelfPlan.Suggest(zone, occupied);
-        return Task.FromResult(new ShelfChoicesDto(cells, suggested?.ToString(), zone?.Name, zone?.Range));
+        var current = ShelfAddress.TryParse(sample?.ShelfLocation, out var here) ? here.Cell.ToString() : null;
+        return Task.FromResult(new ShelfChoicesDto(cells, suggested?.ToString(), zone?.Name, zone?.Range, current));
     }
 
     public Task<IReadOnlyList<string>> GetFormulatorsAsync(CancellationToken ct) =>
@@ -366,6 +367,78 @@ internal sealed class FakeSampleService(
         });
 
         Log(result, "Pieces {Pieces} of sample {SampleId} discarded by {UserId}", string.Join(",", numbers), command.SampleId);
+        return Task.FromResult(result);
+    }
+
+    public Task<Result> MoveAsync(MoveSampleCommand command, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var reason = command.Reason?.Trim() ?? string.Empty;
+        string? moved = null;
+        var result = store.Write(all =>
+        {
+            var index = all.FindIndex(s => s.Id == command.SampleId);
+            if (index < 0)
+            {
+                return Result.Failure(NotFound());
+            }
+
+            var current = all[index];
+            if (Unchangeable(current, command.RowVersion) is { } error)
+            {
+                return Result.Failure(error);
+            }
+
+            if (!ShelfAddress.TryParse(current.ShelfLocation, out var here))
+            {
+                return Result.Failure(Error.Conflict(
+                    "Samples.NotShelved",
+                    $"{current.Code} isn't on the rack yet. It gets its place when its first delivery is received."));
+            }
+
+            var errors = new List<Error>();
+            if (reason.Length is 0 or > MaxReasonLength)
+            {
+                errors.Add(Error.Validation(
+                    "Samples.MoveReason", $"Give a reason for the move, up to {MaxReasonLength} characters.", "Reason"));
+            }
+
+            Result<string>? shelved = null;
+            if (ShelfAddress.TryParse(command.ShelfLocation, out var wanted) && wanted.Cell == here.Cell)
+            {
+                errors.Add(Error.Validation(
+                    "Samples.SameCell", $"{current.Code} is already in {here.Cell}. Choose another cell.", "ShelfLocation"));
+            }
+            else
+            {
+                shelved = Shelve(command.ShelfLocation, all);
+                errors.AddRange(shelved.Errors);
+            }
+
+            if (errors.Count > 0)
+            {
+                return Result.Failure(errors);
+            }
+
+            var place = shelved!.Value;
+            var today = DateOnly.FromDateTime(clock.UtcNow);
+            all[index] = current with
+            {
+                ShelfLocation = place,
+                Locations = [new SampleLocationDto(today, place, UserName, reason), .. current.Locations],
+                Transactions = [new SampleTransactionDto(today, "Moved", null, $"Moved from {here} to {place}: {reason}", UserName), .. current.Transactions],
+                Audit = current.Audit with { ModifiedBy = UserName, ModifiedAtUtc = clock.UtcNow },
+                RowVersion = store.NextVersion(),
+            };
+            moved = place;
+            return Result.Success();
+        });
+
+        if (result.IsSuccess)
+        {
+            logger.LogInformation("Sample {SampleId} moved to {Location} by {UserId}", command.SampleId, moved, currentUser.UserId);
+        }
+
         return Task.FromResult(result);
     }
 

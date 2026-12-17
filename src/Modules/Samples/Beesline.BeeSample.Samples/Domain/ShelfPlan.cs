@@ -2,14 +2,16 @@ namespace Beesline.BeeSample.Samples.Domain;
 
 /// <summary>
 /// A zone of the shelf plan: the cells reserved for a source (Natural, Organic), a category, or a fragrance
-/// orientation. Some zones are a band of letters or levels.
+/// orientation. Some zones are a band of letters or levels. <see cref="Colour"/> tints the zone's cells on the rack
+/// (shelf colours are data, LOOK_AND_FEEL §2).
 /// </summary>
 public sealed record ShelfZone(
     string Name,
     IReadOnlyList<ShelfAddress> Cells,
     SampleSource? Source = null,
     SampleCategory? Category = null,
-    FragranceOrientation? Orientation = null)
+    FragranceOrientation? Orientation = null,
+    string? Colour = null)
 {
     /// <summary>The cells from letter <paramref name="firstLetter"/> to <paramref name="lastLetter"/>, levels <paramref name="firstLevel"/> to <paramref name="lastLevel"/>.</summary>
     public static IReadOnlyList<ShelfAddress> Band(char firstLetter, char lastLetter, int firstLevel, int lastLevel) =>

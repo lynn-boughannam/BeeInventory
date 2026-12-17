@@ -234,6 +234,59 @@ public sealed class SamplesController(
         return sample.IsSuccess ? View(model.Fill(sample.Value, opening: false)) : NotFound();
     }
 
+    [HttpGet]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Move(int id, CancellationToken ct) =>
+        await ShowMoveAsync(new SampleMoveViewModel { Id = id }, opening: true, ct);
+
+    [HttpPost]
+    [Authorize(Policy = SamplesPolicies.Manage)]
+    public async Task<IActionResult> Move(int id, SampleMoveViewModel model, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+        model.Id = id;
+        if (ModelState.IsValid)
+        {
+            var result = await samples.MoveAsync(model.ToCommand(), ct);
+            if (result.IsSuccess)
+            {
+                var sample = await samples.GetAsync(id, ct);
+                TempData.Success(sample.IsSuccess ? $"{sample.Value.Code} moved to {sample.Value.ShelfLocation}." : "Sample moved.");
+                return RedirectToAction(nameof(Details), new { id, tab = "locations" });
+            }
+
+            if (IsNotFound(result))
+            {
+                return NotFound();
+            }
+
+            ModelState.AddResult(result);
+        }
+
+        return await ShowMoveAsync(model, opening: false, ct);
+    }
+
+    /// <summary>
+    /// The shelf plan's suggestion is chosen when the form opens, unless the sample is already in its zone. A
+    /// discarded or unshelved sample has nothing to move, so it goes back to its page.
+    /// </summary>
+    private async Task<IActionResult> ShowMoveAsync(SampleMoveViewModel model, bool opening, CancellationToken ct)
+    {
+        var sample = await samples.GetAsync(model.Id, ct);
+        if (sample.IsFailure)
+        {
+            return NotFound();
+        }
+
+        if (!model.Fill(sample.Value, opening))
+        {
+            return RedirectToAction(nameof(Details), new { id = model.Id });
+        }
+
+        model.WithShelfChoices(await samples.GetShelfChoicesAsync(model.Id, ct), preselect: opening, moving: true);
+        return View(nameof(Move), model);
+    }
+
     [HttpPost]
     [Authorize(Policy = SamplesPolicies.Manage)]
     public async Task<IActionResult> Restore(int id, CancellationToken ct) =>

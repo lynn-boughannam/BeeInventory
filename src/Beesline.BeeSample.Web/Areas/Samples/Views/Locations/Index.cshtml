@@ -1,0 +1,69 @@
+@model LocationsIndexViewModel
+@if (Model.Shelf is { } shelf)
+{
+  <page-header title="@shelf.Title" subtitle="@shelf.Places" />
+  <p><a asp-action="Index">← Back to shelves</a></p>
+  <bee-grid result="shelf.Samples" id="shelf" noun="samples" empty-text="This drawer is empty.">
+    <bee-column title="Sample" />
+    <bee-column title="Name" />
+    <bee-column title="Category" />
+    <bee-column title="Place" />
+    <bee-column title="Remaining (g)" numeric="true" />
+    <bee-column title="Pieces" numeric="true" />
+    <bee-column title="Stock" />
+    <bee-rows>
+      @foreach (var s in shelf.Samples.Items)
+      {
+        <tr>
+          <td class="text-nowrap"><health-dot state="@s.Dot" /> <record-link type="@SamplesMenu.SampleRecordType" id="s.Id" text="@s.Code" /></td>
+          <td>@s.RmName</td>
+          <td>@s.Category</td>
+          <td><shelf-swatch colour="@shelf.Colour" text="@s.Place" /></td>
+          <td class="bee-num">@s.Remaining</td>
+          <td class="bee-num">@s.Pieces</td>
+          <td><status-badge status="@s.Status" tone="@s.Tone" /></td>
+        </tr>
+      }
+    </bee-rows>
+  </bee-grid>
+}
+else
+{
+  <page-header title="Locations & Stock" subtitle="Every place on the raw-material rack. Open a drawer to see what's in it. Samples are moved from their own page." />
+
+  <section class="card mb-4">
+    <div class="card-body">
+      <h2 class="bee-section-title mb-3">Category legend</h2>
+      <ul class="list-unstyled row row-cols-1 row-cols-md-2 g-2 mb-0">
+        @foreach (var row in Model.Legend)
+        {
+          <li class="col d-flex gap-2 align-items-baseline">
+            <strong class="flex-shrink-0">@row.Letter</strong>
+            <span class="d-flex flex-wrap gap-1">
+              @foreach (var entry in row.Entries)
+              {
+                <shelf-swatch colour="@entry.Colour" text="@entry.Text" />
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="mb-4" aria-label="Rack">
+    <rack drawers="Model.Drawers" />
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <h2 class="bee-section-title mb-3">Stock health</h2>
+      <ul class="list-inline mb-0">
+        <li class="list-inline-item me-4"><health-dot state="Healthy" /> Has stock · <strong>@Model.Healthy</strong></li>
+        <li class="list-inline-item me-4"><health-dot state="Zero" /> Zero stock · <strong>@Model.ZeroStock</strong></li>
+        <li class="list-inline-item me-4"><health-dot state="Discarded" /> Discarded · <strong>@Model.Discarded</strong></li>
+        <li class="list-inline-item text-muted">A drawer's tag turns red when a sample in it has zero stock.</li>
+      </ul>
+    </div>
+  </section>
+}

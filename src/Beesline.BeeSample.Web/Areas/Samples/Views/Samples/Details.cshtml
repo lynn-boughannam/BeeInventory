@@ -10,6 +10,10 @@
       {
         <page-action asp-action="DiscardPieces" asp-route-id="@Model.Id">Discard pieces</page-action>
       }
+      @if (Model.ShelfLocation is not null)
+      {
+        <page-action asp-action="Move" asp-route-id="@Model.Id">Move sample</page-action>
+      }
       <confirm-button url="@Url.Action("Discard", new { id = Model.Id })"
                       confirm-title="@($"Discard {Model.Code}?")"
                       confirm-message="It leaves the library but keeps all its history. Pieces still out with a formulator must be returned first. You can restore it later."
