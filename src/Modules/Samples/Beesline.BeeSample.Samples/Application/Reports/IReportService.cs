@@ -8,6 +8,11 @@ namespace Beesline.BeeSample.Samples.Application.Reports;
 /// </summary>
 public interface IReportService
 {
+    Task<LibraryStatusDto> GetLibraryStatusAsync(CancellationToken ct);
+
     /// <summary>Fails on a reception date range that ends before it starts.</summary>
     Task<Result<ExpiryReportDto>> GetExpiryAsync(ExpiryReportQuery query, CancellationToken ct);
+
+    /// <summary>Fails on a reception date range that ends before it starts.</summary>
+    Task<Result<CategoryReportDto>> GetCategoryAsync(CategoryReportQuery query, CancellationToken ct);
 }
