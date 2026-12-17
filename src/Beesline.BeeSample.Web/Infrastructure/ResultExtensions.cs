@@ -10,14 +10,16 @@ public static class ResultExtensions
     /// Each error goes next to its field when it names one (the command property name, which matches the
     /// form view model), otherwise to the top of the form.
     /// </summary>
-    public static void AddResult(this ModelStateDictionary modelState, Result result)
+    /// <param name="prefix">The name of the bound property the fields sit under, for example "Filter" for Filter.ReceivedTo.</param>
+    public static void AddResult(this ModelStateDictionary modelState, Result result, string? prefix = null)
     {
         ArgumentNullException.ThrowIfNull(modelState);
         ArgumentNullException.ThrowIfNull(result);
 
         foreach (var error in result.Errors)
         {
-            modelState.AddModelError(error.Field ?? string.Empty, error.Message);
+            var key = error.Field is null ? string.Empty : prefix is null ? error.Field : $"{prefix}.{error.Field}";
+            modelState.AddModelError(key, error.Message);
         }
     }
 }

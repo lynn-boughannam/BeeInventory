@@ -1,0 +1,72 @@
+@model ExpiryReportViewModel
+<page-header title="Expired samples" subtitle="What has passed its expiry date, where it sits, and how an older intake compares with a recent one. Discarded samples and samples not yet received are left out." />
+
+<form method="get" asp-action="Expiry" class="card mb-4">
+  <div class="card-body">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3 align-items-start">
+      <bee-field asp-for="Filter.ReceivedFrom" col="col-md-3" />
+      <bee-field asp-for="Filter.ReceivedTo" col="col-md-3" />
+      <bee-field asp-for="Filter.SplitYear" col="col-md-3" />
+      <div class="col-md-3 d-flex gap-2 pt-md-4">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-action="Expiry">Clear</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+@if (Model.Report is { } report)
+{
+  <section class="bee-kpis mb-4" aria-label="Summary">
+    <kpi-tile label="Samples in scope" value="@report.InScope" />
+    <kpi-tile label="Expired" value="@report.Expired" caption="@report.ExpiredCaption" tone="Danger" />
+    <kpi-tile label="Expiring within 90 days" value="@report.ExpiringSoon" caption="@report.ExpiringSoonCaption" tone="Warning" />
+    <kpi-tile label="Older / recent intake" value="@report.Intake" caption="@report.IntakeCaption" />
+  </section>
+
+  <div class="row g-4 mb-4">
+    <section class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="bee-section-title mb-1">Expired by location category</h2>
+        <p class="text-muted small">Where the expired stock sits, so it can be cleared shelf by shelf.</p>
+        <bar-chart items="report.ByLocation" empty-text="Nothing in scope has expired." />
+      </div></div>
+    </section>
+    <section class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="bee-section-title mb-3">Expired by category</h2>
+        <bar-chart items="report.ByCategory" empty-text="Nothing in scope has expired." />
+      </div></div>
+    </section>
+    <section class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="bee-section-title mb-1">Expired by hazard class</h2>
+        <p class="text-muted small">Hazard class is recorded per sample, so hazardous stock can be cleared first.</p>
+        <bar-chart items="report.ByHazard" empty-text="Nothing in scope has expired." />
+      </div></div>
+    </section>
+    <section class="col-lg-6">
+      <div class="card h-100"><div class="card-body">
+        <h2 class="bee-section-title mb-1">Category mix by reception period</h2>
+        <p class="text-muted small">Share of each category among the samples received before and from the split year.</p>
+        <h3 class="h6 mt-3">@report.OlderTitle</h3>
+        <bar-chart items="report.OlderMix" empty-text="No samples in scope were received before the split year." />
+        <h3 class="h6 mt-3">@report.RecentTitle</h3>
+        <bar-chart items="report.RecentMix" empty-text="No samples in scope were received from the split year on." />
+      </div></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-body">
+      <h2 class="bee-section-title mb-3">Key findings</h2>
+      <ul class="mb-0">
+        @foreach (var finding in report.Findings)
+        {
+          <li><strong>@finding.Title:</strong> @finding.Text</li>
+        }
+      </ul>
+    </div>
+  </section>
+}

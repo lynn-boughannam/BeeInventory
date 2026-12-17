@@ -14,10 +14,14 @@ public static class SamplesPolicies
     /// <summary>Request pieces and cancel one's own requests. Formulators only (request rule 1).</summary>
     public const string Request = "Samples.Request";
 
+    /// <summary>Open the reports. The Admin only; discarded samples are left out of every report.</summary>
+    public const string Reports = "Samples.Reports";
+
     internal static IEnumerable<PolicyDefinition> All =>
     [
         new(View, []),
         new(Manage, [AppRoles.Admin, AppRoles.SamplesKeeper]),
         new(Request, [AppRoles.Formulator]),
+        new(Reports, [AppRoles.Admin]),
     ];
 }

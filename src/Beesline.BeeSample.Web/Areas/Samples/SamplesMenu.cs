@@ -16,6 +16,7 @@ public sealed class SamplesMenu : INavigationContributor
         new MenuItem("Sample Library", "sample", "Samples") { Area = Area, Policy = SamplesPolicies.View, Order = 10 },
         new MenuItem("Requests & Checkouts", "requests", "Requests") { Area = Area, Policy = SamplesPolicies.View, Order = 30 },
         new MenuItem("Locations & Stock", "locations", "Locations") { Area = Area, Policy = SamplesPolicies.View, Order = 40 },
+        new MenuItem("Reports", "reports", "Reports") { Area = Area, Policy = SamplesPolicies.Reports, Order = 60 },
     ];
 
     public IEnumerable<RecordLinkRoute> GetRecordLinks() =>
