@@ -1,0 +1,21 @@
+@model string
+@{
+  var tabs = new[] { ("Library", "Library status"), ("Expiry", "Expiry"), ("Category", "Category deep-dive") };
+}
+<nav class="mb-4" aria-label="Reports">
+  <ul class="nav nav-tabs">
+    @foreach (var (action, title) in tabs)
+    {
+      <li class="nav-item">
+        @if (action == Model)
+        {
+          <a class="nav-link active" aria-current="page" asp-action="@action">@title</a>
+        }
+        else
+        {
+          <a class="nav-link" asp-action="@action">@title</a>
+        }
+      </li>
+    }
+  </ul>
+</nav>

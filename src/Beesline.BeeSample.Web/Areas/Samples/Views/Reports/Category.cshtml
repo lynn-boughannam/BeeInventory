@@ -1,0 +1,57 @@
+@model CategoryReportViewModel
+<page-header title="@(Model.Report?.Title ?? "Category deep-dive")" subtitle="How much stock each subcategory carries, and how much of it formulators use. Discarded samples are left out." />
+<partial name="_ReportTabs" model="@("Category")" />
+
+<form method="get" asp-action="Category" class="card mb-4">
+  <div class="card-body">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="row g-3 align-items-start">
+      <bee-field asp-for="Filter.Category" col="col-md-3" />
+      <bee-field asp-for="Filter.ReceivedFrom" col="col-md-3" />
+      <bee-field asp-for="Filter.ReceivedTo" col="col-md-3" />
+      <div class="col-md-3 d-flex gap-2 pt-md-4">
+        <button type="submit" class="btn btn-primary">Apply</button>
+        <a class="btn btn-outline-secondary" asp-action="Category">Clear</a>
+      </div>
+    </div>
+  </div>
+</form>
+
+@if (Model.Report is { } report)
+{
+  <section class="bee-kpis mb-4" aria-label="Summary">
+    <kpi-tile label="@report.InScopeLabel" value="@report.InScope" />
+    <kpi-tile label="Share of library" value="@report.LibraryShare" caption="@report.LibraryShareCaption" />
+    <kpi-tile label="Share of receipts" value="@report.ReceiptsShare" caption="@report.ReceiptsShareCaption" />
+    <kpi-tile label="Used by formulators" value="@report.Used" caption="@report.UsedCaption" />
+  </section>
+
+  <section class="card mb-4">
+    <div class="card-body">
+      <h2 class="bee-section-title mb-1">Stock against use, by subcategory</h2>
+      <p class="text-muted small">Both charts are in the same order, so a long bar on the left beside a short one on the right is stock that isn't being used.</p>
+      <div class="row g-4">
+        <div class="col-lg-6">
+          <h3 class="h6">Samples held</h3>
+          <bar-chart items="report.Held" empty-text="No samples in scope." />
+        </div>
+        <div class="col-lg-6">
+          <h3 class="h6">% used by formulators</h3>
+          <bar-chart items="report.UsedShare" empty-text="No samples in scope." />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-body">
+      <h2 class="bee-section-title mb-3">Key findings</h2>
+      <ul class="mb-0">
+        @foreach (var finding in report.Findings)
+        {
+          <li><strong>@finding.Title:</strong> @finding.Text</li>
+        }
+      </ul>
+    </div>
+  </section>
+}

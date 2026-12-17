@@ -14,13 +14,18 @@ internal sealed class FakeReportService(FakeSampleService.Store store, IClock cl
 
     private const string Other = "Other";
 
+    private const string Unspecified = "Unspecified";
+
+    private const int MinStockingSamples = 5;
+
+    private const int MinStockingSubcategories = 3;
+
     public Task<Result<ExpiryReportDto>> GetExpiryAsync(ExpiryReportQuery query, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(query);
-        if (query.ReceivedFrom is { } from && query.ReceivedTo is { } to && to < from)
+        if (DateRangeError(query.ReceivedFrom, query.ReceivedTo) is { } error)
         {
-            return Task.FromResult(Result<ExpiryReportDto>.Failure(Error.Validation(
-                "Reports.DateRange", "The end of the reception date range can't be before its start.", nameof(ExpiryReportQuery.ReceivedTo))));
+            return Task.FromResult(Result<ExpiryReportDto>.Failure(error));
         }
 
         var today = DateOnly.FromDateTime(clock.UtcNow);
@@ -57,6 +62,157 @@ internal sealed class FakeReportService(FakeSampleService.Store store, IClock cl
         return Task.FromResult(Result<ExpiryReportDto>.Success(report));
     }
 
+    public Task<LibraryStatusDto> GetLibraryStatusAsync(CancellationToken ct)
+    {
+        var all = store.Snapshot();
+        var active = all.Where(s => s.Status == SampleStatus.Active).ToList();
+        var byCategory = Shares(active, s => CategoryName(s.Category), top: 8);
+        var suppliers = Shares(active, s => s.Supplier.Name, top: 6);
+        var locations = Shares(active, LocationCategory, top: 8);
+        var functions = Shares(active, s => s.Function.Name, top: 1);
+        var findings = new List<ReportFindingDto>();
+        if (active.Count == 0)
+        {
+            findings.Add(new("Library", "There are no active samples yet."));
+        }
+        else
+        {
+            findings.Add(Top("Top category", byCategory[0], active.Count));
+            findings.Add(Top("Top supplier", suppliers[0], active.Count));
+            findings.Add(Top("Top location category", locations[0], active.Count));
+            findings.Add(Top("Top function", functions[0], active.Count));
+        }
+
+        return Task.FromResult(new LibraryStatusDto
+        {
+            Active = active.Count,
+            Discarded = all.Count - active.Count,
+            Available = active.Count(s => s.RemainingGrams > 0),
+            ZeroStock = active.Count(s => s.RemainingGrams == 0),
+            Used = active.Count(IsUsed),
+            ByCategory = byCategory,
+            TopSuppliers = suppliers,
+            TopLocationCategories = locations,
+            Findings = findings,
+        });
+    }
+
+    public Task<Result<CategoryReportDto>> GetCategoryAsync(CategoryReportQuery query, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(query);
+        if (DateRangeError(query.ReceivedFrom, query.ReceivedTo) is { } error)
+        {
+            return Task.FromResult(Result<CategoryReportDto>.Failure(error));
+        }
+
+        var active = store.Snapshot().Where(s => s.Status == SampleStatus.Active).ToList();
+        var noRange = query.ReceivedFrom is null && query.ReceivedTo is null;
+        bool InRange(SampleDetailsDto s) => s.FirstReceivedOn is { } received
+            && (query.ReceivedFrom is null || received >= query.ReceivedFrom)
+            && (query.ReceivedTo is null || received <= query.ReceivedTo);
+        var name = CategoryName(query.Category);
+        var scope = active.Where(s => s.Category == query.Category && (noRange || InRange(s))).ToList();
+        var receipts = active.Where(InRange).ToList();
+        var subcategories = scope
+            .GroupBy(s => query.Category == SampleCategory.Fragrance && s.Orientation is { } o ? o.ToString() : Unspecified)
+            .Select(g => new SubcategoryUseDto(g.Key, g.Count(), g.Count(IsUsed)))
+            .OrderByDescending(g => g.Count)
+            .ThenBy(g => g.Label, StringComparer.Ordinal)
+            .ToList();
+
+        return Task.FromResult(Result<CategoryReportDto>.Success(new CategoryReportDto
+        {
+            Category = name,
+            InScope = scope.Count,
+            LibraryCount = active.Count(s => s.Category == query.Category),
+            LibraryTotal = active.Count,
+            ReceiptsCount = receipts.Count(s => s.Category == query.Category),
+            ReceiptsTotal = receipts.Count,
+            Used = scope.Count(IsUsed),
+            Subcategories = subcategories,
+            Findings = CategoryFindings(name, subcategories),
+        }));
+    }
+
+    /// <summary>
+    /// Over- and under-stocked subcategories (rule C-15): only those with at least 5 samples, and only when there
+    /// are at least 3 of them; otherwise null. Gap = rank by % used − rank by sample count (1 = highest). The 3
+    /// largest positive gaps hold more than they are used (over-stocked); the 3 largest negative gaps, less (under-stocked).
+    /// </summary>
+    internal static (IReadOnlyList<string> Over, IReadOnlyList<string> Under)? Stocking(IReadOnlyList<SubcategoryUseDto> subcategories)
+    {
+        var compared = subcategories.Where(s => s.Count >= MinStockingSamples).ToList();
+        if (compared.Count < MinStockingSubcategories)
+        {
+            return null;
+        }
+
+        var useRank = Ranks(compared.OrderByDescending(s => s.UsedShare).ThenBy(s => s.Label, StringComparer.Ordinal));
+        var countRank = Ranks(compared.OrderByDescending(s => s.Count).ThenBy(s => s.Label, StringComparer.Ordinal));
+        var gaps = compared.Select(s => (s.Label, Gap: useRank[s.Label] - countRank[s.Label])).ToList();
+        return (
+            [.. gaps.Where(g => g.Gap > 0).OrderByDescending(g => g.Gap).ThenBy(g => g.Label, StringComparer.Ordinal).Take(3).Select(g => g.Label)],
+            [.. gaps.Where(g => g.Gap < 0).OrderBy(g => g.Gap).ThenBy(g => g.Label, StringComparer.Ordinal).Take(3).Select(g => g.Label)]);
+    }
+
+    private static Dictionary<string, int> Ranks(IEnumerable<SubcategoryUseDto> ordered) =>
+        ordered.Select((s, i) => (s.Label, Rank: i + 1)).ToDictionary(x => x.Label, x => x.Rank, StringComparer.Ordinal);
+
+    private static List<ReportFindingDto> CategoryFindings(string category, List<SubcategoryUseDto> subcategories)
+    {
+        if (subcategories.Count == 0)
+        {
+            return [new("Nothing in scope", $"No {category} samples are in scope.")];
+        }
+
+        var findings = new List<ReportFindingDto>();
+        var best = subcategories.Where(s => s.Used > 0).OrderByDescending(s => s.UsedShare).ThenByDescending(s => s.Count).FirstOrDefault();
+        findings.Add(new("Best used", best is null
+            ? $"None of the {category} samples in scope has been used yet."
+            : $"{best.Label} samples are the most used, at {Percent(best.UsedShare)}."));
+
+        var untouched = subcategories.Where(s => s.Used == 0).ToList();
+        if (untouched.Count > 0 && best is not null)
+        {
+            findings.Add(new("Never used", untouched.Count == 1
+                ? $"None of the {Plural(untouched[0].Count, untouched[0].Label + " sample")} has been used."
+                : $"{string.Join(", ", untouched.Select(s => s.Label))} have never been used."));
+        }
+
+        var largest = subcategories[0];
+        findings.Add(new("Largest holding", $"{largest.Label} is the biggest subcategory with {Plural(largest.Count, "sample")}."));
+
+        if (Stocking(subcategories) is { } stocking)
+        {
+            if (stocking.Over.Count > 0)
+            {
+                findings.Add(new("Over-stocked", $"{string.Join(", ", stocking.Over)}: held more than they are used."));
+            }
+
+            if (stocking.Under.Count > 0)
+            {
+                findings.Add(new("Under-stocked", $"{string.Join(", ", stocking.Under)}: used more than their share of samples."));
+            }
+        }
+        else
+        {
+            findings.Add(new("Stocking", $"Over- and under-stocking is shown when at least {MinStockingSubcategories} subcategories have {MinStockingSamples} or more samples each."));
+        }
+
+        return findings;
+    }
+
+    private static ReportFindingDto Top(string title, ReportShareDto top, int total) =>
+        new(title, $"{top.Label}, with {Count(top.Count)} of the {Plural(total, "active sample")}.");
+
+    /// <summary>Used by formulators: at least one return logged.</summary>
+    private static bool IsUsed(SampleDetailsDto s) => s.Transactions.Any(t => t.Kind == "Returned");
+
+    private static Error? DateRangeError(DateOnly? from, DateOnly? to) =>
+        from is { } start && to is { } end && end < start
+            ? Error.Validation("Reports.DateRange", "The end of the reception date range can't be before its start.", nameof(ExpiryReportQuery.ReceivedTo))
+            : null;
+
     /// <summary>Report definition: the source for Natural and Organic, "Fragrance · orientation" for fragrances, otherwise the category.</summary>
     internal static string LocationCategory(SampleDetailsDto s) =>
         s.Source is SampleSource.Natural or SampleSource.Organic ? s.Source.ToString()
@@ -67,17 +223,17 @@ internal sealed class FakeReportService(FakeSampleService.Store store, IClock cl
         category == SampleCategory.EssentialOils ? "Essential Oils" : category.ToString();
 
     /// <summary>Largest first (then by name), the top entries kept and the rest summed as "Other".</summary>
-    private static List<ReportShareDto> Shares(List<SampleDetailsDto> samples, Func<SampleDetailsDto, string> key)
+    private static List<ReportShareDto> Shares(List<SampleDetailsDto> samples, Func<SampleDetailsDto, string> key, int top = TopEntries)
     {
         var groups = samples.GroupBy(key)
             .Select(g => (Label: g.Key, Count: g.Count()))
             .OrderByDescending(g => g.Count)
             .ThenBy(g => g.Label, StringComparer.Ordinal)
             .ToList();
-        var shown = groups.Count > TopEntries ? groups.Take(TopEntries - 1).ToList() : groups;
-        if (groups.Count > TopEntries)
+        var shown = groups.Count > top ? groups.Take(top - 1).ToList() : groups;
+        if (groups.Count > top)
         {
-            shown.Add((Other, groups.Skip(TopEntries - 1).Sum(g => g.Count)));
+            shown.Add((Other, groups.Skip(top - 1).Sum(g => g.Count)));
         }
 
         return [.. shown.Select(g => new ReportShareDto(g.Label, g.Count, samples.Count == 0 ? 0 : (double)g.Count / samples.Count))];

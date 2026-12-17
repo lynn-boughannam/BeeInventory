@@ -32,7 +32,7 @@ public sealed class ReportsPagesTests
     }
 
     [Fact]
-    public async Task Index_GoesToTheExpiryReport()
+    public async Task Index_GoesToLibraryStatus()
     {
         await using var factory = new WebFactory { SignedInAs = "admin" };
         using var client = factory.CreateNonRedirectingClient();
@@ -40,7 +40,82 @@ public sealed class ReportsPagesTests
         using var response = await client.GetAsync("/Samples/Reports", Ct);
 
         response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
-        response.Headers.Location!.OriginalString.ShouldBe(Page);
+        response.Headers.Location!.OriginalString.ShouldBe("/Samples/Reports/Library");
+    }
+
+    [Fact]
+    public async Task Library_Admin_ShowsFiguresChartsAndFindings()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var html = await client.GetStringAsync("/Samples/Reports/Library", Ct);
+
+        html.ShouldContain("<h1>Library status</h1>");
+        html.ShouldContain(Kpi("Active samples", "16"));
+        html.ShouldContain("Not counting 2 discarded");
+        html.ShouldContain(Kpi("Available", "13"));
+        html.ShouldContain(Kpi("Zero stock", "3", "is-danger"));
+        html.ShouldContain(Kpi("Used by formulators", "6"));
+        html.ShouldContain("<span class=\"val\">6 (37.5%)</span>");
+        html.ShouldContain("<strong>Top category:</strong> Fragrance, with 6 of the 16 active samples.");
+        html.ShouldContain("<a class=\"nav-link active\" aria-current=\"page\" href=\"/Samples/Reports/Library\">Library status</a>");
+    }
+
+    [Fact]
+    public async Task Category_DefaultsToFragranceWithSubcategoriesAndFindings()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var html = await client.GetStringAsync("/Samples/Reports/Category", Ct);
+
+        html.ShouldContain("<h1>Fragrance: deep dive</h1>");
+        html.ShouldContain(Kpi("Fragrance samples in scope", "6"));
+        html.ShouldContain(Kpi("Share of library", "37.5%"));
+        html.ShouldContain("6 of 15 received in range");
+        html.ShouldContain("<span class=\"lbl\" title=\"Woody\">Woody</span>");
+        html.ShouldContain("<span class=\"val\">100%</span>");
+        html.ShouldContain("<strong>Never used:</strong> Citrus, Floral, Oriental have never been used.");
+        html.ShouldContain("<option selected=\"selected\" value=\"8\">Fragrance</option>");
+    }
+
+    [Fact]
+    public async Task Category_OtherCategoryAndDates_ShowTheirScope()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var html = await client.GetStringAsync("/Samples/Reports/Category?Filter.Category=Chemicals&Filter.ReceivedFrom=2026-01-01&Filter.ReceivedTo=2026-12-31", Ct);
+
+        html.ShouldContain("<h1>Chemicals: deep dive</h1>");
+        html.ShouldContain(Kpi("Chemicals samples in scope", "3"));
+        html.ShouldContain("Unspecified");
+    }
+
+    [Fact]
+    public async Task Category_EndBeforeStart_ShowsTheReasonAndNoReport()
+    {
+        await using var factory = new WebFactory { SignedInAs = "admin" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        var html = await client.GetStringAsync("/Samples/Reports/Category?Filter.ReceivedFrom=2026-08-01&Filter.ReceivedTo=2026-07-01", Ct);
+
+        html.ShouldContain("The end of the reception date range can&#x27;t be before its start.");
+        html.ShouldNotContain("Share of library");
+    }
+
+    [Theory]
+    [InlineData("/Samples/Reports/Library")]
+    [InlineData("/Samples/Reports/Category")]
+    public async Task Reports_Formulator_IsForbidden(string url)
+    {
+        await using var factory = new WebFactory { SignedInAs = "formulator" };
+        using var client = factory.CreateNonRedirectingClient();
+
+        using var response = await client.GetAsync(url, Ct);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 
     [Fact]

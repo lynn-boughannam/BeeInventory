@@ -1,0 +1,43 @@
+@model LibraryStatusViewModel
+<page-header title="Library status" subtitle="Total inventory, availability, and where samples concentrate across category, supplier and location. Discarded samples are left out." />
+<partial name="_ReportTabs" model="@("Library")" />
+
+<section class="bee-kpis mb-4" aria-label="Summary">
+  <kpi-tile label="Active samples" value="@Model.Active" caption="@Model.ActiveCaption" />
+  <kpi-tile label="Available" value="@Model.Available" caption="@Model.AvailableCaption" />
+  <kpi-tile label="Zero stock" value="@Model.ZeroStock" caption="@Model.ZeroStockCaption" tone="Danger" />
+  <kpi-tile label="Used by formulators" value="@Model.Used" caption="@Model.UsedCaption" />
+</section>
+
+<div class="row g-4 mb-4">
+  <section class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="bee-section-title mb-3">Samples by category</h2>
+      <bar-chart items="Model.ByCategory" empty-text="There are no active samples." />
+    </div></div>
+  </section>
+  <section class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="bee-section-title mb-3">Top suppliers</h2>
+      <bar-chart items="Model.TopSuppliers" empty-text="There are no active samples." />
+    </div></div>
+  </section>
+  <section class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="bee-section-title mb-1">Top location categories</h2>
+      <p class="text-muted small">The shelf zone a sample belongs in: the source for Natural and Organic, the orientation for a fragrance, otherwise the category.</p>
+      <bar-chart items="Model.TopLocationCategories" empty-text="There are no active samples." />
+    </div></div>
+  </section>
+  <section class="col-lg-6">
+    <div class="card h-100"><div class="card-body">
+      <h2 class="bee-section-title mb-3">Key findings</h2>
+      <ul class="mb-0">
+        @foreach (var finding in Model.Findings)
+        {
+          <li><strong>@finding.Title:</strong> @finding.Text</li>
+        }
+      </ul>
+    </div></div>
+  </section>
+</div>

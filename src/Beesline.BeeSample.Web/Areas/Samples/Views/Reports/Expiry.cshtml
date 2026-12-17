@@ -1,5 +1,6 @@
 @model ExpiryReportViewModel
 <page-header title="Expired samples" subtitle="What has passed its expiry date, where it sits, and how an older intake compares with a recent one. Discarded samples and samples not yet received are left out." />
+<partial name="_ReportTabs" model="@("Expiry")" />
 
 <form method="get" asp-action="Expiry" class="card mb-4">
   <div class="card-body">
