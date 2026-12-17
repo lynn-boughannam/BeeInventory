@@ -1,4 +1,5 @@
 using Beesline.BeeSample.Samples.Application.Locations;
+using Beesline.BeeSample.Samples.Application.Reports;
 using Beesline.BeeSample.Samples.Application.Requests;
 using Beesline.BeeSample.Samples.Application.Samples;
 using Microsoft.Extensions.Configuration;
@@ -30,6 +31,7 @@ public static class SamplesModule
             services.AddScoped<ISampleService, FakeSampleService>();
             services.AddScoped<IRequestService, FakeRequestService>();
             services.AddScoped<IRackService, FakeRackService>();
+            services.AddScoped<IReportService, FakeReportService>();
         }
         else
         {
@@ -40,6 +42,8 @@ public static class SamplesModule
             services.AddScoped<IRequestService>(_ => throw new InvalidOperationException(
                 $"The Samples module has only invented data so far. Set {UseFakeDataKey} to true (Development only)."));
             services.AddScoped<IRackService>(_ => throw new InvalidOperationException(
+                $"The Samples module has only invented data so far. Set {UseFakeDataKey} to true (Development only)."));
+            services.AddScoped<IReportService>(_ => throw new InvalidOperationException(
                 $"The Samples module has only invented data so far. Set {UseFakeDataKey} to true (Development only)."));
         }
 
