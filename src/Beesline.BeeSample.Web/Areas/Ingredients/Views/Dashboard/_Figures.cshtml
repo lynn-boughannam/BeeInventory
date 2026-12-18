@@ -1,0 +1,3 @@
+@model string
+<kpi-tile label="Incomplete ingredients" value="@Model" caption="No regulatory, safety or rating data yet" tone="Warning"
+          href="@Url.Action("Index", "Ingredients", new { area = IngredientsMenu.Area, IncompleteOnly = true })" />

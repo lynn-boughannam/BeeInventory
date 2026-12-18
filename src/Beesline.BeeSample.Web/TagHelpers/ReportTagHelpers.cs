@@ -19,7 +19,8 @@ public enum KpiTone
 public sealed record BarItem(string Label, string Value, double Share, string? Colour = null);
 
 /// <summary>
-/// A KPI tile (LOOK_AND_FEEL §3): label, big value and an optional caption.
+/// A KPI tile (LOOK_AND_FEEL §3): label, big value and an optional caption. With <c>href</c> the whole tile is a
+/// link, for example to the list filtered to what it counts.
 /// <code>&lt;kpi-tile label="Expired" value="14" caption="10.9% of samples in scope" tone="Danger" /&gt;</code>
 /// </summary>
 [HtmlTargetElement("kpi-tile", Attributes = "label,value", TagStructure = TagStructure.WithoutEndTag)]
@@ -33,11 +34,20 @@ public sealed class KpiTileTagHelper : TagHelper
 
     public KpiTone Tone { get; set; }
 
+    /// <summary>Where the tile leads. Build it with Url.Action, never by hand.</summary>
+    public string? Href { get; set; }
+
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         ArgumentNullException.ThrowIfNull(output);
 
         output.TagName = "div";
+        if (!string.IsNullOrEmpty(Href))
+        {
+            output.TagName = "a";
+            output.Attributes.SetAttribute("href", Href);
+        }
+
         output.TagMode = TagMode.StartTagAndEndTag;
         output.Attributes.SetAttribute("class", "bee-kpi");
         var tone = Tone switch { KpiTone.Danger => " is-danger", KpiTone.Warning => " is-warning", _ => string.Empty };

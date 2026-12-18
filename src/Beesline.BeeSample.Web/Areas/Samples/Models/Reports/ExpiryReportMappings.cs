@@ -38,7 +38,7 @@ public static class ExpiryReportMappings
         };
     }
 
-    private static List<BarItem> Bars(IEnumerable<ReportShareDto> shares) =>
+    internal static List<BarItem> Bars(IEnumerable<ReportShareDto> shares) =>
         [.. shares.Select(s => new BarItem(s.Label, $"{Number(s.Count)} ({Percent(s.Share)})", s.Share))];
 
     private static string Number(int value) => value.ToString(CultureInfo.InvariantCulture);

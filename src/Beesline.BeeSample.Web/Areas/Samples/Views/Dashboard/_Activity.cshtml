@@ -1,0 +1,23 @@
+@model SamplesDashboardViewModel
+<section class="card">
+  <div class="card-body">
+    <h2 class="bee-section-title mb-3">Recent activity</h2>
+    @if (Model.Activity.Count == 0)
+    {
+      <p class="text-muted mb-0">Nothing has happened in the library yet.</p>
+    }
+    else
+    {
+      <ul class="list-unstyled mb-0">
+        @foreach (var a in Model.Activity)
+        {
+          <li class="d-flex flex-wrap gap-2 py-2 border-bottom">
+            <status-badge status="@a.Kind" tone="Neutral" />
+            <span><record-link type="@SamplesMenu.SampleRecordType" id="a.SampleId" text="@a.SampleCode" /> @a.RmName: @a.Description</span>
+            <span class="bee-caption ms-auto">@a.On · @a.By</span>
+          </li>
+        }
+      </ul>
+    }
+  </div>
+</section>

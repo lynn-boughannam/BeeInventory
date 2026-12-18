@@ -1,1 +1,33 @@
-<page-header title="Dashboard" subtitle="BeeSample is set up. Modules appear here as they are built." />
+@model Beesline.BeeSample.Web.Infrastructure.Dashboard.DashboardLayout
+<page-header title="Dashboard" subtitle="What needs attention today across the library." />
+
+@if (Model.IsEmpty)
+{
+  <div class="card"><div class="card-body text-muted">Nothing to show yet. Figures appear here as each module gets its data.</div></div>
+}
+else
+{
+  @if (Model.Figures.Count > 0)
+  {
+    <section class="bee-kpis mb-4" aria-label="Figures">
+      @foreach (var widget in Model.Figures)
+      {
+        @await Component.InvokeAsync(widget)
+      }
+    </section>
+  }
+  <div class="row g-4">
+    <div class="col-lg-8 d-flex flex-column gap-4">
+      @foreach (var widget in Model.Main)
+      {
+        @await Component.InvokeAsync(widget)
+      }
+    </div>
+    <div class="col-lg-4 d-flex flex-column gap-4">
+      @foreach (var widget in Model.Side)
+      {
+        @await Component.InvokeAsync(widget)
+      }
+    </div>
+  </div>
+}
