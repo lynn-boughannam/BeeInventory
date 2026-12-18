@@ -1,0 +1,13 @@
+@model SamplesDashboardViewModel
+<section class="card">
+  <div class="card-body">
+    <h2 class="bee-section-title mb-3">Stock health</h2>
+    <bar-chart items="Model.StockHealth" empty-text="There are no active samples." />
+  </div>
+</section>
+<section class="card">
+  <div class="card-body">
+    <h2 class="bee-section-title mb-3">Samples by category</h2>
+    <bar-chart items="Model.ByCategory" empty-text="There are no active samples." />
+  </div>
+</section>

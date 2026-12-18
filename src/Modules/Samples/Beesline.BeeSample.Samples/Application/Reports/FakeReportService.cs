@@ -219,11 +219,11 @@ internal sealed class FakeReportService(FakeSampleService.Store store, IClock cl
         : s.Category == SampleCategory.Fragrance && s.Orientation is { } orientation ? $"Fragrance · {orientation}"
         : CategoryName(s.Category);
 
-    private static string CategoryName(SampleCategory category) =>
+    internal static string CategoryName(SampleCategory category) =>
         category == SampleCategory.EssentialOils ? "Essential Oils" : category.ToString();
 
     /// <summary>Largest first (then by name), the top entries kept and the rest summed as "Other".</summary>
-    private static List<ReportShareDto> Shares(List<SampleDetailsDto> samples, Func<SampleDetailsDto, string> key, int top = TopEntries)
+    internal static List<ReportShareDto> Shares(List<SampleDetailsDto> samples, Func<SampleDetailsDto, string> key, int top = TopEntries)
     {
         var groups = samples.GroupBy(key)
             .Select(g => (Label: g.Key, Count: g.Count()))

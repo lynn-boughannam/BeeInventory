@@ -1,0 +1,14 @@
+@model SamplesDashboardViewModel
+<kpi-tile label="Active samples" value="@Model.Active" caption="@Model.ActiveCaption"
+          href="@Url.Action("Index", "Samples", new { area = SamplesMenu.Area })" />
+<kpi-tile label="Zero stock" value="@Model.ZeroStock" caption="@Model.ZeroStockCaption" tone="Danger"
+          href="@Url.Action("Index", "Samples", new { area = SamplesMenu.Area, ZeroStockOnly = true })" />
+@if (Model.CanManage)
+{
+  <kpi-tile label="Discarded samples" value="@Model.Discarded" caption="Kept for their history"
+            href="@Url.Action("Index", "Samples", new { area = SamplesMenu.Area, Status = SampleStatusFilter.Discarded })" />
+}
+<kpi-tile label="@(Model.CanManage ? "Sample requests" : "My requests")" value="@Model.PendingRequests" caption="@Model.PendingCaption"
+          href="@Url.Action("Index", "Requests", new { area = SamplesMenu.Area })" />
+<kpi-tile label="@(Model.CanManage ? "Checked out" : "Pieces I have")" value="@Model.CheckedOut" caption="@Model.CheckedOutCaption" tone="@Model.CheckedOutTone"
+          href="@Url.Action("Index", "Requests", new { area = SamplesMenu.Area })" />

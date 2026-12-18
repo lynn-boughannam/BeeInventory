@@ -7,9 +7,12 @@ using Beesline.BeeSample.SharedKernel;
 using Beesline.BeeSample.SharedKernel.Navigation;
 using Beesline.BeeSample.SharedKernel.Security;
 using Beesline.BeeSample.Web.Areas.Ingredients;
+using Beesline.BeeSample.Web.Areas.Ingredients.Dashboard;
 using Beesline.BeeSample.Web.Areas.MasterData;
 using Beesline.BeeSample.Web.Areas.Samples;
+using Beesline.BeeSample.Web.Areas.Samples.Dashboard;
 using Beesline.BeeSample.Web.Infrastructure;
+using Beesline.BeeSample.Web.Infrastructure.Dashboard;
 using Beesline.BeeSample.Web.Infrastructure.Navigation;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
@@ -102,6 +105,21 @@ try
     {
         builder.Services.AddSingleton<INavigationContributor, DevNavigation>();
     }
+
+    // Dashboard widgets. Stage A: a module's widgets are shown only while it serves invented data, since it has
+    // no other data yet; Stage B registers them always.
+    builder.Services.AddScoped<DashboardService>();
+    if (builder.Configuration.GetValue<bool>(SamplesModule.UseFakeDataKey))
+    {
+        builder.Services.AddSingleton<IDashboardContributor, SamplesDashboard>();
+        builder.Services.AddScoped<SamplesDashboardData>();
+    }
+
+    if (builder.Configuration.GetValue<bool>(IngredientsModule.UseFakeDataKey))
+    {
+        builder.Services.AddSingleton<IDashboardContributor, IngredientsDashboard>();
+    }
+
     builder.Services.AddHealthChecks().AddCheck<SqlServerHealthCheck>("database");
 
     // Modules: one line each (ARCHITECTURE §3).

@@ -32,6 +32,9 @@ public sealed partial class WebFactory : WebApplicationFactory<Program>
     /// <summary>Replaces services for one test, for example a module service with an in-memory stand-in.</summary>
     public Action<IServiceCollection>? TestServices { get; init; }
 
+    /// <summary>Extra configuration, for example a module's UseFakeData switched off.</summary>
+    public IReadOnlyDictionary<string, string> Settings { get; init; } = new Dictionary<string, string>();
+
     public HttpClient CreateNonRedirectingClient() => CreateClient(new WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
 
     /// <summary>The antiforgery token from a rendered page, for posting forms.</summary>
@@ -47,6 +50,11 @@ public sealed partial class WebFactory : WebApplicationFactory<Program>
         builder.UseEnvironment(EnvironmentName);
         builder.UseSetting("AzureAd:TenantId", EntraConfigured ? "00000000-0000-0000-0000-000000000001" : string.Empty);
         builder.UseSetting("AzureAd:ClientId", EntraConfigured ? "00000000-0000-0000-0000-000000000002" : string.Empty);
+        foreach (var (key, value) in Settings)
+        {
+            builder.UseSetting(key, value);
+        }
+
         builder.ConfigureServices(services => services.AddSingleton<IStartupFilter>(new RemoteIpStartupFilter(RemoteIp)));
         if (TestServices is not null)
         {
