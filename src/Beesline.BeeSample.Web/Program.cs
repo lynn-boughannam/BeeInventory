@@ -11,9 +11,11 @@ using Beesline.BeeSample.Web.Areas.Ingredients.Dashboard;
 using Beesline.BeeSample.Web.Areas.MasterData;
 using Beesline.BeeSample.Web.Areas.Samples;
 using Beesline.BeeSample.Web.Areas.Samples.Dashboard;
+using Beesline.BeeSample.Web.Areas.Samples.Notifications;
 using Beesline.BeeSample.Web.Infrastructure;
 using Beesline.BeeSample.Web.Infrastructure.Dashboard;
 using Beesline.BeeSample.Web.Infrastructure.Navigation;
+using Beesline.BeeSample.Web.Infrastructure.Notifications;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.AspNetCore.Authorization;
@@ -106,13 +108,15 @@ try
         builder.Services.AddSingleton<INavigationContributor, DevNavigation>();
     }
 
-    // Dashboard widgets. Stage A: a module's widgets are shown only while it serves invented data, since it has
-    // no other data yet; Stage B registers them always.
+    // Dashboard widgets and notification-bell groups. Stage A: a module's are shown only while it serves invented
+    // data, since it has no other data yet; Stage B registers them always.
     builder.Services.AddScoped<DashboardService>();
+    builder.Services.AddScoped<NotificationService>();
     if (builder.Configuration.GetValue<bool>(SamplesModule.UseFakeDataKey))
     {
         builder.Services.AddSingleton<IDashboardContributor, SamplesDashboard>();
         builder.Services.AddScoped<SamplesDashboardData>();
+        builder.Services.AddScoped<INotificationContributor, SamplesNotifications>();
     }
 
     if (builder.Configuration.GetValue<bool>(IngredientsModule.UseFakeDataKey))

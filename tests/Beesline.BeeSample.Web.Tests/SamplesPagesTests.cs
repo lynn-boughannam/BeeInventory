@@ -22,7 +22,8 @@ public sealed class SamplesPagesTests
 
         html.ShouldContain("<h1>Sample Library</h1>");
         html.ShouldContain("Showing 1–16 of 16 samples");
-        html.IndexOf("SL-0118", StringComparison.Ordinal).ShouldBeLessThan(html.IndexOf("SL-0102", StringComparison.Ordinal));
+        var page = html[html.IndexOf("<main", StringComparison.Ordinal)..];
+        page.IndexOf("SL-0118", StringComparison.Ordinal).ShouldBeLessThan(page.IndexOf("SL-0102", StringComparison.Ordinal));
         html.ShouldContain("Add sample");
         html.ShouldContain("Zero stock");
     }

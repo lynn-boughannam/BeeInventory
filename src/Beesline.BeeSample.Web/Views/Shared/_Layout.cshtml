@@ -53,6 +53,8 @@
       <div class="bee-topbar-right">
         @if (CurrentUser.IsAuthenticated)
         {
+          @await Component.InvokeAsync("NotificationBell")
+          <span class="bee-topbar-divider" aria-hidden="true"></span>
           @if (Env.UsesTestSignIn)
           {
             <form method="post" asp-area="" asp-controller="SignInSetup" asp-action="SignOutTestUser">
