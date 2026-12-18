@@ -2,7 +2,7 @@
 @{
   void RenderLink(SidebarLink link)
   {
-    <a class="bee-navlink @(link.IsActive ? "active" : null)" href="@link.Url" title="@link.Title" aria-current="@(link.IsActive ? "page" : null)">@Icons.Render(link.Icon)<span class="label">@link.Title</span></a>
+    <a class="bee-navlink @(link.IsActive ? "active" : null)" href="@link.Url" title="@link.Title" aria-current="@(link.IsActive ? "page" : null)">@Icons.Render(link.Icon)<span class="label">@link.Title</span>@if (link.HasDot) { <span class="dot" aria-hidden="true"></span><span class="visually-hidden">(something waiting)</span> }</a>
   }
 
   void RenderGroup(SidebarGroup group)
@@ -18,7 +18,7 @@
 
     <div>
       <button type="button" class="bee-navlink @(group.IsActive ? null : "collapsed")" data-bs-toggle="collapse" data-bs-target="#@group.Id" aria-controls="@group.Id" aria-expanded="@(group.IsActive ? "true" : "false")" title="@group.Title">
-        @Icons.Render(group.Icon ?? group.Links[0].Icon)<span class="label">@group.Title</span>@Icons.Render("chevron", "chev")
+        @Icons.Render(group.Icon ?? group.Links[0].Icon)<span class="label">@group.Title</span>@if (group.HasDot) { <span class="dot" aria-hidden="true"></span> }@Icons.Render("chevron", "chev")
       </button>
       <div class="collapse @(group.IsActive ? "show" : null)" id="@group.Id">
         <div class="bee-navsub">

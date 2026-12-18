@@ -1,0 +1,45 @@
+@using Beesline.BeeSample.Web.Infrastructure.Notifications
+@model Notifications
+<div class="dropdown">
+  <button type="button" class="bee-iconbtn" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+          aria-label="@(Model.Count == 0 ? "Notifications, nothing waiting" : $"Notifications, {Model.Count} waiting")">
+    @Icons.Render("bell")
+    @if (Model.Count > 0)
+    {
+      <span class="bell-dot" aria-hidden="true"></span>
+    }
+  </button>
+  <div class="dropdown-menu dropdown-menu-end bee-bell" role="dialog" aria-label="Notifications">
+    <div class="bee-bell-head">
+      <span class="bee-bell-title">Notifications</span>
+      <span class="bee-caption">@(Model.Count == 0 ? "Nothing waiting" : $"{Model.Count} waiting")</span>
+    </div>
+    @if (Model.Count == 0)
+    {
+      <p class="bee-bell-empty mb-0">Nothing is waiting on you.</p>
+    }
+    else
+    {
+      <div class="bee-bell-body">
+        @foreach (var group in Model.Groups)
+        {
+          <section class="bee-bell-group">
+            <h3 class="bee-bell-group-title">@group.Title · @group.Items.Count</h3>
+            <ul class="list-unstyled mb-0">
+              @foreach (var item in group.Items)
+              {
+                <li>
+                  <a class="bee-bell-row tone-@item.Tone.ToString().ToLowerInvariant()" href="@item.Url">
+                    <span class="bee-bell-rule" aria-hidden="true"></span>
+                    <span class="bee-bell-text"><span class="t">@item.Title</span><span class="d">@item.Detail</span></span>
+                    <span class="bee-bell-meta">@item.Meta</span>
+                  </a>
+                </li>
+              }
+            </ul>
+          </section>
+        }
+      </div>
+    }
+  </div>
+</div>
